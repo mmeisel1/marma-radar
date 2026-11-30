@@ -9,3 +9,6 @@ dependencies = [
     "python-dotenv",
     "requests",
 ]
+
+[tool.uv]
+override-dependencies = ["cryptography==42.0.8"]

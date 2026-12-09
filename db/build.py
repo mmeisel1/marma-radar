@@ -32,8 +32,9 @@ def _(mo):
     uv run python db/build.py
     ```
 
-    **Source:** Google Trends, https://trends.google.com, United States,
-    past 5 years, downloaded on 2026-11-29.
+    **Sources:** Google Trends, https://trends.google.com, United States,
+    past 5 years, downloaded on 2026-11-29. Statista, prestige beauty sales growth
+    by segment (data from Circana, Q1 2026 against Q1 2025), downloaded on 2026-12-08.
     """)
     return
 
@@ -71,8 +72,15 @@ def _():
         increase_pct    INTEGER NOT NULL,
         PRIMARY KEY (category_id, query)
     );
+
+    CREATE TABLE sales_growth (
+        category_id INTEGER NOT NULL REFERENCES categories (category_id),
+        period      VARCHAR NOT NULL,
+        growth_pct  INTEGER NOT NULL,
+        PRIMARY KEY (category_id, period)
+    );
     """
-    TABLES = ["categories", "monthly_interest", "related_searches"]
+    TABLES = ["categories", "monthly_interest", "related_searches", "sales_growth"]
     return SCHEMA, TABLES
 
 
@@ -105,8 +113,8 @@ def _(mo):
     mo.md(r"""
     ## 3. Row Counts
 
-    *Check yourself: 4 categories, 240 monthly rows (60 months × 4 categories)
-    and 200 related searches (50 × 4).*
+    *Check yourself: 4 categories, 240 monthly rows (60 months × 4 categories),
+    200 related searches (50 × 4) and 4 sales growth rows.*
     """)
     return
 
@@ -127,7 +135,7 @@ def _(mo):
     mo.md(r"""
     ## 4. The Joins Keep Every Row
 
-    Each row of `monthly_interest` and `related_searches` points at exactly one
+    Each row of `monthly_interest`, `related_searches` and `sales_growth` points at exactly one
     category, so joining them to `categories` should neither drop nor repeat a
     row. The counts before and after each join should match.
     """)
@@ -146,7 +154,11 @@ def _(ask, built):
             (SELECT COUNT(*) FROM related_searches) AS related_before,
             (SELECT COUNT(*)
              FROM related_searches AS r
-             JOIN categories AS c ON c.category_id = r.category_id) AS related_after
+             JOIN categories AS c ON c.category_id = r.category_id) AS related_after,
+            (SELECT COUNT(*) FROM sales_growth) AS sales_before,
+            (SELECT COUNT(*)
+             FROM sales_growth AS s
+             JOIN categories AS c ON c.category_id = s.category_id) AS sales_after
     """)
     join_check
     return (join_check,)

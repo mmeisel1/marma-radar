@@ -1,16 +1,21 @@
 """Turn the Google Trends CSV files in db/data/trends/ into three clean CSV files.
 
-Source: Google Trends, https://trends.google.com, United States, past 5 years,
-downloaded on 2026-11-29.
+Sources:
+    Google Trends, https://trends.google.com, United States, past 5 years,
+    downloaded on 2026-11-29.
+    Statista, "Prestige beauty sales growth in the United States in 2026, by segment"
+    (data from Circana, Q1 2026 against Q1 2025), downloaded on 2026-12-08.
 
 Reads:
-    db/data/trends/interest_monthly_us.csv   one column per category, one row per month
-    db/data/trends/related_<category>.csv    the top 50 related searches for one category
+    db/data/trends/interest_monthly_us.csv          one column per category, one row per month
+    db/data/trends/related_<category>.csv           the top 50 related searches for one category
+    db/data/sales/prestige_sales_growth_2026.csv    one row per segment
 
 Writes:
     db/data/categories.csv         one row per category
     db/data/monthly_interest.csv   one row per category per month
     db/data/related_searches.csv   one row per related search
+    db/data/sales_growth.csv       one row per category
 
 Run it from the root folder of the repository:
     uv run python db/load_trends.py
@@ -65,6 +70,32 @@ def read_related_searches(path, category_id):
     return rows
 
 
+def read_sales_growth(path, categories):
+    """Read Statista's prestige sales growth by segment and give each row our category_id."""
+    ids_by_name = {}
+    for category in categories:
+        ids_by_name[category["name"]] = category["category_id"]
+
+    rows = []
+    renamed = 0
+    # utf-8-sig skips the invisible marker Statista puts at the start of the file.
+    with open(path, newline="", encoding="utf-8-sig") as file:
+        reader = csv.reader(file)
+        next(reader)  # the header: ["", "Sales growth"]
+        for line in reader:
+            name = line[0].lower()  # "Hair care" -> "hair care"
+            if name == "skincare":
+                name = "skin care"  # our categories write it as two words
+                renamed += 1
+            rows.append({
+                "category_id": ids_by_name[name],
+                "period": "2026-Q1",
+                "growth_pct": int(line[1]),
+            })
+    print(f"{path.name}: changed {renamed} segment name to match our categories")
+    return rows
+
+
 def write_csv(path, rows):
     """Write a list of dicts to a CSV file, with the dict keys as the header."""
     with open(path, "w", newline="") as file:
@@ -83,9 +114,12 @@ def main():
         file_name = "related_" + category["name"].replace(" ", "_") + ".csv"
         related.extend(read_related_searches(TRENDS / file_name, category["category_id"]))
 
+    sales = read_sales_growth(DATA / "sales" / "prestige_sales_growth_2026.csv", categories)
+
     write_csv(DATA / "categories.csv", categories)
     write_csv(DATA / "monthly_interest.csv", monthly)
     write_csv(DATA / "related_searches.csv", related)
+    write_csv(DATA / "sales_growth.csv", sales)
 
 
 if __name__ == "__main__":

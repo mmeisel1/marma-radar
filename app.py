@@ -157,11 +157,17 @@ def _(mo):
 def _(ask):
     def rising_searches(category_name):
         return ask("""
-            SELECT r.query, r.search_interest, r.increase_pct
+            SELECT r.query,
+                   r.search_interest,
+                   r.increase_pct,
+                   -- Interest now, minus the interest it had before the increase:
+                   -- a big % on a small search adds few points, so this column
+                   -- weighs growth by how much people search.
+                   ROUND(r.search_interest * r.increase_pct / (100.0 + r.increase_pct), 1) AS interest_gained
             FROM related_searches AS r
             JOIN categories AS c ON c.category_id = r.category_id
             WHERE c.name = ?
-            ORDER BY r.increase_pct DESC
+            ORDER BY interest_gained DESC
             LIMIT 10
         """, params=[category_name])
 
@@ -179,16 +185,38 @@ def _(ask):
             ORDER BY holiday_lift_pct DESC
         """)
 
-    def interest_over_time(category_name):
+    def interest_over_time():
         return ask("""
-            SELECT m.month, m.interest
+            SELECT c.name AS category, m.month, m.interest
             FROM monthly_interest AS m
             JOIN categories AS c ON c.category_id = m.category_id
-            WHERE c.name = ?
-            ORDER BY m.month
-        """, params=[category_name])
+            ORDER BY c.name, m.month
+        """)
 
-    return holiday_lift, interest_over_time, rising_searches
+    def searches_vs_sales():
+        # Search growth in Q1 2026 against Q1 2025, next to prestige sales growth for the same quarter.
+        return ask("""
+            WITH quarter_searches AS (
+                SELECT category_id,
+                       AVG(CASE WHEN month BETWEEN DATE '2026-01-01' AND DATE '2026-03-01' THEN interest END) AS q1_2026,
+                       AVG(CASE WHEN month BETWEEN DATE '2025-01-01' AND DATE '2025-03-01' THEN interest END) AS q1_2025
+                FROM monthly_interest
+                GROUP BY category_id
+            )
+            SELECT c.name AS category,
+                   ROUND(q.q1_2025, 1) AS searches_q1_2025,
+                   ROUND(q.q1_2026, 1) AS searches_q1_2026,
+                   ROUND(q.q1_2026 - q.q1_2025, 1) AS search_points_gained,
+                   ROUND(100 * (q.q1_2026 / q.q1_2025 - 1), 1) AS search_growth_pct,
+                   s.growth_pct AS sales_growth_pct
+            FROM categories AS c
+            JOIN quarter_searches AS q ON q.category_id = c.category_id
+            JOIN sales_growth AS s ON s.category_id = c.category_id
+            WHERE s.period = '2026-Q1'
+            ORDER BY s.growth_pct DESC, c.name
+        """)
+
+    return holiday_lift, interest_over_time, rising_searches, searches_vs_sales
 
 
 @app.cell
@@ -218,21 +246,41 @@ def _(
     interest_over_time,
     question_type,
     rising_searches,
+    searches_vs_sales,
 ):
+    # One color per category: pinks and purples.
+    CATEGORY_COLORS = {
+        "skin care": "#F06BA8",  # pink
+        "makeup": "#C2185B",     # raspberry
+        "fragrance": "#7B2CBF",  # purple
+        "hair care": "#B388EB",  # lavender
+    }
+
     if question_type == "invest":
         result = rising_searches(chosen)
-        facts = f"Category: {chosen}. The 10 fastest-rising related Google searches in the US:\n"
+        facts = (
+            f"Category: {chosen}. The 10 related Google searches in the US that gained the most "
+            "interest points (search interest 0 to 100, weighted by its % increase):\n"
+        )
         for _row in result.iter_rows(named=True):
-            facts += f"- {_row['query']}: search interest {_row['search_interest']}, increase {_row['increase_pct']}%\n"
+            facts += (
+                f"- {_row['query']}: search interest {_row['search_interest']:,}, "
+                f"increase {_row['increase_pct']:,}%, interest gained {_row['interest_gained']:,}\n"
+            )
         chart = (
             alt.Chart(result)
-            .mark_bar()
+            .mark_bar(color=CATEGORY_COLORS[chosen])
             .encode(
-                x=alt.X("increase_pct:Q", title="Increase in searches (%)"),
+                x=alt.X("interest_gained:Q", title="Interest gained (points)", axis=alt.Axis(format=",")),
                 y=alt.Y("query:N", sort="-x", title=None),
-                tooltip=["query", "search_interest", "increase_pct"],
+                tooltip=[
+                    alt.Tooltip("query:N", title="Search"),
+                    alt.Tooltip("search_interest:Q", title="Search interest", format=","),
+                    alt.Tooltip("increase_pct:Q", title="Increase (%)", format=","),
+                    alt.Tooltip("interest_gained:Q", title="Interest gained", format=",.1f"),
+                ],
             )
-            .properties(title=f"Fastest-rising searches in {chosen}", height=300)
+            .properties(title=f"Rising searches in {chosen}, weighted by volume", height=300)
         )
     else:
         result = holiday_lift()
@@ -243,32 +291,111 @@ def _(
         for _row in result.iter_rows(named=True):
             facts += (
                 f"- {_row['category']}: holiday {_row['holiday_avg']}, rest of year "
-                f"{_row['rest_of_year_avg']}, holiday lift {_row['holiday_lift_pct']}%\n"
+                f"{_row['rest_of_year_avg']}, holiday lift {_row['holiday_lift_pct']:,}%\n"
             )
         facts += f"The user picked {chosen}."
         chart = (
-            alt.Chart(interest_over_time(chosen))
+            alt.Chart(interest_over_time())
             .mark_line(point=True)
             .encode(
                 x=alt.X("month:T", title=None),
                 y=alt.Y("interest:Q", title="Search interest (0 to 100)"),
-                tooltip=["month", "interest"],
+                color=alt.Color(
+                    "category:N",
+                    scale=alt.Scale(
+                        domain=list(CATEGORY_COLORS.keys()),
+                        range=list(CATEGORY_COLORS.values()),
+                    ),
+                    title="Category",
+                ),
+                tooltip=[
+                    alt.Tooltip("category:N", title="Category"),
+                    alt.Tooltip("month:T", title="Month", format="%b %Y"),
+                    alt.Tooltip("interest:Q", title="Search interest", format=","),
+                ],
             )
-            .properties(title=f"US search interest in {chosen}, month by month", height=300)
+            .properties(title="US search interest by category, month by month", height=300)
         )
-    return chart, facts, result
+
+    # Searches against real sales, for every question.
+    sales = searches_vs_sales()
+    facts += (
+        "\nGrowth in Q1 2026 against Q1 2025: US Google search interest, and US prestige "
+        "beauty sales (Circana):\n"
+    )
+    for _row in sales.iter_rows(named=True):
+        facts += (
+            f"- {_row['category']}: search interest {_row['searches_q1_2025']:,} to "
+            f"{_row['searches_q1_2026']:,} ({_row['search_points_gained']:,} points, "
+            f"{_row['search_growth_pct']:,}%), sales {_row['sales_growth_pct']:,}%\n"
+        )
+
+    _long = sales.select(["category", "search_growth_pct", "sales_growth_pct"]).unpivot(
+        index="category",
+        on=["search_growth_pct", "sales_growth_pct"],
+        variable_name="measure",
+        value_name="growth_pct",
+    )
+    _long = _long.with_columns(
+        _long["measure"].replace({"search_growth_pct": "Google searches", "sales_growth_pct": "Prestige sales"})
+    )
+    sales_chart = (
+        alt.Chart(_long)
+        .mark_bar()
+        .encode(
+            x=alt.X("category:N", title=None, axis=alt.Axis(labelAngle=0)),
+            xOffset=alt.XOffset("measure:N"),
+            y=alt.Y(
+                "growth_pct:Q",
+                title="Growth, Q1 2026 vs Q1 2025",
+                axis=alt.Axis(labelExpr="format(datum.value, ',') + '%'"),
+            ),
+            color=alt.Color(
+                "category:N",
+                scale=alt.Scale(
+                    domain=list(CATEGORY_COLORS.keys()),
+                    range=list(CATEGORY_COLORS.values()),
+                ),
+                legend=None,
+            ),
+            opacity=alt.Opacity(
+                "measure:N",
+                scale=alt.Scale(domain=["Google searches", "Prestige sales"], range=[0.45, 1.0]),
+                title="Bar",
+            ),
+            tooltip=[
+                alt.Tooltip("category:N", title="Category"),
+                alt.Tooltip("measure:N", title="Measure"),
+                alt.Tooltip("growth_pct:Q", title="Growth (%)", format=",.1f"),
+            ],
+        )
+        .properties(title="Do searches have sales behind them?", height=300)
+    )
+    return chart, facts, result, sales, sales_chart
 
 
 @app.cell
-def _(chart, facts, mo, question, re, result, write_takeaways):
+def _(
+    chart,
+    facts,
+    mo,
+    question,
+    re,
+    result,
+    sales,
+    sales_chart,
+    write_takeaways,
+):
     takeaways = write_takeaways(question.value, facts)
 
     # Every number in the takeaways should come from the facts. List any that do not.
-    _given = set(re.findall(r"\d+(?:\.\d+)?", facts.replace(",", "")))
-    _written = re.findall(r"\d+(?:\.\d+)?", takeaways.replace(",", ""))
+    # float() makes "100" and "100.0" count as the same number.
+    _given = set()
+    for _number in re.findall(r"\d+(?:\.\d+)?", facts.replace(",", "")):
+        _given.add(float(_number))
     numbers_not_given = []
-    for _number in _written:
-        if _number not in _given:
+    for _number in re.findall(r"\d+(?:\.\d+)?", takeaways.replace(",", "")):
+        if float(_number) not in _given:
             numbers_not_given.append(_number)
 
     _note = mo.md("")
@@ -278,16 +405,68 @@ def _(chart, facts, mo, question, re, result, write_takeaways):
             kind="warn",
         )
 
+    # Tables for people: readable column names, commas in numbers, % on percentages.
+    # The data underneath stays numeric, so the charts and the facts still work.
+    _pretty_names = {
+        "query": "Search",
+        "search_interest": "Search interest",
+        "increase_pct": "Increase",
+        "interest_gained": "Interest gained",
+        "category": "Category",
+        "holiday_avg": "Nov-Dec average",
+        "rest_of_year_avg": "Rest of year average",
+        "holiday_lift_pct": "Holiday lift",
+        "searches_q1_2025": "Searches Q1 2025",
+        "searches_q1_2026": "Searches Q1 2026",
+        "search_points_gained": "Points gained",
+        "search_growth_pct": "Search growth",
+        "sales_growth_pct": "Sales growth",
+    }
+    _formats = {
+        "Search interest": "{:,.0f}",
+        "Increase": "{:,.0f}%",
+        "Interest gained": "{:,.1f}",
+        "Nov-Dec average": "{:,.1f}",
+        "Rest of year average": "{:,.1f}",
+        "Holiday lift": "{:,.1f}%",
+        "Searches Q1 2025": "{:,.1f}",
+        "Searches Q1 2026": "{:,.1f}",
+        "Points gained": "{:,.1f}",
+        "Search growth": "{:,.1f}%",
+        "Sales growth": "{:,.0f}%",
+    }
+
+    def pretty_table(frame):
+        _names = {}
+        for _column in frame.columns:
+            _names[_column] = _pretty_names.get(_column, _column)
+        _renamed = frame.rename(_names)
+        _mapping = {}
+        for _column in _renamed.columns:
+            if _column in _formats:
+                _mapping[_column] = _formats[_column]
+        return mo.ui.table(_renamed, format_mapping=_mapping, selection=None, show_download=False)
+
     mo.vstack([
         mo.md("## Takeaways"),
         mo.md(takeaways),
         _note,
-        mo.hstack([chart, result], widths=[3, 2]),
+        mo.hstack([chart, pretty_table(result)], widths=[3, 2]),
+        mo.md("## Do Searches Have Sales Behind Them?"),
+        sales_chart,
         mo.md(
-            "*Source: Google Trends, https://trends.google.com, United States, December 2021 to "
-            "November 2026, downloaded 2026-11-29. Search interest is a proxy for demand, not sales. "
-            "In April to June 2026 all four categories rise together, which may be a change in how "
-            "Google measures rather than a real trend.*"
+            "*Points gained* weighs growth by volume: hair care doubled, but only from "
+            "3.7 to 7.3 points, while makeup added 7.0 points on a base of 51.7."
+        ),
+        pretty_table(sales),
+        mo.md(
+            "*Sources: Google Trends, https://trends.google.com, United States, December 2021 to "
+            "November 2026, downloaded 2026-11-29. Prestige sales growth by segment, Q1 2026 against "
+            "Q1 2025: Circana, via Statista, downloaded 2026-12-08. Search interest is a proxy for "
+            "demand; the sales are prestige (department store and specialty) only. Hair care searches "
+            "are small numbers (3 to 8), so their growth swings a lot. In April to June 2026 all four "
+            "categories rise together in Google Trends, which may be a change in how Google measures "
+            "rather than a real trend.*"
         ),
     ])
     return

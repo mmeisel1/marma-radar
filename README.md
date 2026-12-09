@@ -16,4 +16,13 @@ The AI step reads the question the user picked or typed, decides which data answ
 
 1. Open this folder in a terminal.
 2. `uv sync`
-3. `uv run marimo run <your-notebook>.py`, with the path to your notebook in place of `<your-notebook>.py`, angle brackets included.
+3. `uv run python db/build.py`, with the path to your notebook in place of `uv run marimo run app.py`, angle brackets included.
+
+
+### What Changed While Building
+
+- **A fourth table, `sales_growth`.** Prestige beauty sales growth by category for Q1 2026 against Q1 2025 (data from Circana, via Statista), so the product can show whether searches have sales behind them. A three-table query joins `categories`, the Q1 search averages from `monthly_interest`, and `sales_growth` on `category_id`.
+- **Rising searches are ranked by interest gained, not by % increase.** Interest gained is the search interest now minus what it was before the increase, so a big % on a small search no longer tops the list.
+- **"Monthly and yearly growth" became two concrete measures:** the holiday lift (average interest in November and December against the other months, for every category) and the search growth from Q1 2025 to Q1 2026.
+- **The AI step has two jobs:** it labels the question as `invest` or `timing`, which picks the query, and it writes three takeaways from the query's numbers. The app lists any number in the takeaways that is not in the data.
+- **The user picks a category and types a question,** then clicks Show me.

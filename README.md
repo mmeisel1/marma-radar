@@ -13,7 +13,7 @@ My database has three tables: `categories` (one row per category), `monthly_inte
 The AI step reads the question the user picked or typed, decides which data answers it (seasonal monthly interest for timing questions, or the fastest-rising searches for "what to invest in" questions), and then turns the numbers my query returns into two or three takeaways in plain language. The product needs it because a brand manager deciding on budgets wants to know what the numbers mean for their next move, not just read a chart, and because the related searches are messy (brands, products and off-topic searches like "urgent care" are mixed together) and need a reader to make sense of them.
 
 ## How to use it
-
+**Open it:** https://marma-radar.onrender.com (on the free plan it sleeps when nobody has used it for a while, so the first visit can take a minute)
 1. Open this folder in a terminal.
 2. `uv sync`
 3. `uv run python db/build.py`, with the path to your notebook in place of `uv run marimo run app.py`, angle brackets included.

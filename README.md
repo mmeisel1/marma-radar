@@ -27,3 +27,6 @@ The AI step reads the question the user picked or typed, decides which data answ
 - **The AI step has two jobs:** it labels the question as `invest` or `timing`, which picks the query, and it writes three takeaways from the query's numbers. The app lists any number in the takeaways that is not in the data.
 - **The user picks a category and types a question,** then clicks Show me.
 - Also added Pinterest search data by category similar to Google Trends.
+
+### Limitations
+The data is pre-downloaded so it's not automated in real time. Data from Google trends is from 6 years whilst Pinterest trends data is top yearly trends. This data would have to be manually refreshed every month.

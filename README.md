@@ -26,3 +26,4 @@ The AI step reads the question the user picked or typed, decides which data answ
 - **"Monthly and yearly growth" became two concrete measures:** the holiday lift (average interest in November and December against the other months, for every category) and the search growth from Q1 2025 to Q1 2026.
 - **The AI step has two jobs:** it labels the question as `invest` or `timing`, which picks the query, and it writes three takeaways from the query's numbers. The app lists any number in the takeaways that is not in the data.
 - **The user picks a category and types a question,** then clicks Show me.
+- Also added Pinterest search data by category similar to Google Trends.

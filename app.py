@@ -216,7 +216,44 @@ def _(ask):
             ORDER BY s.growth_pct DESC, c.name
         """)
 
-    return holiday_lift, interest_over_time, rising_searches, searches_vs_sales
+    def pinterest_rising(category_name):
+        # The category's Pinterest trends, weighted by volume the same way as the Google searches.
+        # The category's own keyword (e.g. "fragrance") is left out: the chart shows it.
+        return ask("""
+            SELECT t.trend,
+                   t.normalized_volume,
+                   t.yearly_change_pct,
+                   ROUND(t.normalized_volume * t.yearly_change_pct
+                         / NULLIF(100.0 + t.yearly_change_pct, 0), 1) AS volume_gained
+            FROM pinterest_trends AS t
+            JOIN categories AS c ON c.category_id = t.category_id
+            WHERE c.name = ?
+              AND t.trend <> c.name
+              AND t.normalized_volume IS NOT NULL
+            ORDER BY volume_gained DESC
+            LIMIT 8
+        """, params=[category_name])
+
+    def pinterest_weekly_for(category_name):
+        # Week by week, the category's own keyword on Pinterest (three tables joined).
+        return ask("""
+            SELECT w.week, w.volume, t.yearly_change_pct
+            FROM pinterest_weekly AS w
+            JOIN pinterest_trends AS t ON t.category_id = w.category_id AND t.trend = w.trend
+            JOIN categories AS c ON c.category_id = t.category_id
+            WHERE c.name = ?
+              AND t.trend = c.name
+            ORDER BY w.week
+        """, params=[category_name])
+
+    return (
+        holiday_lift,
+        interest_over_time,
+        pinterest_rising,
+        pinterest_weekly_for,
+        rising_searches,
+        searches_vs_sales,
+    )
 
 
 @app.cell
@@ -244,6 +281,8 @@ def _(
     chosen,
     holiday_lift,
     interest_over_time,
+    pinterest_rising,
+    pinterest_weekly_for,
     question_type,
     rising_searches,
     searches_vs_sales,
@@ -371,7 +410,37 @@ def _(
         )
         .properties(title="Do searches have sales behind them?", height=300)
     )
-    return chart, facts, result, sales, sales_chart
+
+    # Pinterest: where people look for inspiration before they buy.
+    pinterest = pinterest_rising(chosen)
+    _weekly = pinterest_weekly_for(chosen)
+    _yearly = _weekly["yearly_change_pct"][0]
+    facts += (
+        f"\nPinterest (US, Beauty, last 365 days): searches for \"{chosen}\" changed {_yearly:,}% "
+        "over the year. Its top Pinterest trends, weighted by volume (volume 0 to 100):\n"
+    )
+    for _row in pinterest.iter_rows(named=True):
+        facts += (
+            f"- {_row['trend']}: volume {_row['normalized_volume']:,}, yearly change "
+            f"{_row['yearly_change_pct']:,}%, volume gained {_row['volume_gained']:,}\n"
+        )
+    pinterest_chart = (
+        alt.Chart(_weekly)
+        .mark_line(color=CATEGORY_COLORS[chosen], point=alt.OverlayMarkDef(color=CATEGORY_COLORS[chosen]))
+        .encode(
+            x=alt.X("week:T", title=None),
+            y=alt.Y("volume:Q", title="Pinterest searches (100 = busiest week)"),
+            tooltip=[
+                alt.Tooltip("week:T", title="Week of", format="%b %d, %Y"),
+                alt.Tooltip("volume:Q", title="Search volume", format=","),
+            ],
+        )
+        .properties(
+            title=f"Pinterest searches for \"{chosen}\", week by week ({_yearly:,}% over the year)",
+            height=300,
+        )
+    )
+    return chart, facts, pinterest, pinterest_chart, result, sales, sales_chart
 
 
 @app.cell
@@ -379,6 +448,8 @@ def _(
     chart,
     facts,
     mo,
+    pinterest,
+    pinterest_chart,
     question,
     re,
     result,
@@ -421,6 +492,10 @@ def _(
         "search_points_gained": "Points gained",
         "search_growth_pct": "Search growth",
         "sales_growth_pct": "Sales growth",
+        "trend": "Pinterest trend",
+        "normalized_volume": "Volume",
+        "yearly_change_pct": "Yearly change",
+        "volume_gained": "Volume gained",
     }
     _formats = {
         "Search interest": "{:,.0f}",
@@ -434,6 +509,9 @@ def _(
         "Points gained": "{:,.1f}",
         "Search growth": "{:,.1f}%",
         "Sales growth": "{:,.0f}%",
+        "Volume": "{:,.0f}",
+        "Yearly change": "{:,.0f}%",
+        "Volume gained": "{:,.1f}",
     }
 
     def pretty_table(frame):
@@ -459,10 +537,19 @@ def _(
             "3.7 to 7.3 points, while makeup added 7.0 points on a base of 51.7."
         ),
         pretty_table(sales),
+        mo.md("## Pinterest: Where Shoppers Look for Inspiration"),
+        mo.md(
+            "People use Pinterest to plan and discover products before they buy, so its searches "
+            "are an early signal of purchase intent. The table ranks the category's top Pinterest "
+            "trends by *volume gained*, the same volume weighting as the Google searches above."
+        ),
+        mo.hstack([pinterest_chart, pretty_table(pinterest)], widths=[3, 2]),
         mo.md(
             "*Sources: Google Trends, https://trends.google.com, United States, December 2021 to "
             "November 2026, downloaded 2026-11-29. Prestige sales growth by segment, Q1 2026 against "
-            "Q1 2025: Circana, via Statista, downloaded 2026-12-08. Search interest is a proxy for "
+            "Q1 2025: Circana, via Statista, downloaded 2026-12-08. Pinterest Trends, "
+            "https://trends.pinterest.com, United States, Beauty, top yearly trends, 365 days ending "
+            "2026-12-05; each week's volume is scaled so that trend's busiest week is 100. Search interest is a proxy for "
             "demand; the sales are prestige (department store and specialty) only. Hair care searches "
             "are small numbers (3 to 8), so their growth swings a lot. In April to June 2026 all four "
             "categories rise together in Google Trends, which may be a change in how Google measures "

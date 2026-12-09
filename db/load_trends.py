@@ -5,17 +5,22 @@ Sources:
     downloaded on 2026-11-29.
     Statista, "Prestige beauty sales growth in the United States in 2026, by segment"
     (data from Circana, Q1 2026 against Q1 2025), downloaded on 2026-12-08.
+    Pinterest Trends, https://trends.pinterest.com, United States, Beauty, top yearly
+    trends for each category keyword, 365 days ending 2026-12-05.
 
 Reads:
     db/data/trends/interest_monthly_us.csv          one column per category, one row per month
     db/data/trends/related_<category>.csv           the top 50 related searches for one category
     db/data/sales/prestige_sales_growth_2026.csv    one row per segment
+    db/data/pinterest/*.csv                         one Pinterest export per category
 
 Writes:
     db/data/categories.csv         one row per category
     db/data/monthly_interest.csv   one row per category per month
     db/data/related_searches.csv   one row per related search
     db/data/sales_growth.csv       one row per category
+    db/data/pinterest_trends.csv   one row per Pinterest trend
+    db/data/pinterest_weekly.csv   one row per Pinterest trend per week
 
 Run it from the root folder of the repository:
     uv run python db/load_trends.py
@@ -96,6 +101,51 @@ def read_sales_growth(path, categories):
     return rows
 
 
+def read_pinterest(path, categories):
+    """Read one Pinterest Trends export: one row per trend, plus its weekly search volume."""
+    ids_by_name = {}
+    for category in categories:
+        ids_by_name[category["name"]] = category["category_id"]
+
+    with open(path, newline="", encoding="utf-8-sig") as file:
+        lines = list(csv.reader(file))
+
+    # Line 6 says which keyword the export was filtered on: ["Include keywords", "fragrance"]
+    category_id = ids_by_name[lines[5][1]]
+    header = lines[10]  # Rank, Trend, Normalized volume, Weekly change, ..., then one column per week
+    weeks = header[6:]
+
+    trends = []
+    weekly = []
+    missing_volume = 0
+    for line in lines[11:]:
+        if len(line) == len(header) - 1:
+            # Pinterest left out the volume for a few rows: put an empty value in its place.
+            line = line[:2] + [""] + line[2:]
+            missing_volume += 1
+        volume = None
+        if line[2] != "":
+            volume = int(line[2])
+        trends.append({
+            "category_id": category_id,
+            "trend": line[1],
+            "rank": int(line[0]),
+            "normalized_volume": volume,
+            "weekly_change_pct": percent_to_number(line[3]),
+            "monthly_change_pct": percent_to_number(line[4]),
+            "yearly_change_pct": percent_to_number(line[5]),
+        })
+        for position, week in enumerate(weeks):
+            weekly.append({
+                "category_id": category_id,
+                "trend": line[1],
+                "week": week,
+                "volume": int(line[6 + position]),
+            })
+    print(f"{path.name}: {lines[5][1]}, {len(trends)} trends, {missing_volume} without a volume")
+    return trends, weekly
+
+
 def write_csv(path, rows):
     """Write a list of dicts to a CSV file, with the dict keys as the header."""
     with open(path, "w", newline="") as file:
@@ -116,10 +166,19 @@ def main():
 
     sales = read_sales_growth(DATA / "sales" / "prestige_sales_growth_2026.csv", categories)
 
+    pinterest_trends = []
+    pinterest_weekly = []
+    for path in sorted((DATA / "pinterest").glob("*.csv")):
+        trends, weekly = read_pinterest(path, categories)
+        pinterest_trends.extend(trends)
+        pinterest_weekly.extend(weekly)
+
     write_csv(DATA / "categories.csv", categories)
     write_csv(DATA / "monthly_interest.csv", monthly)
     write_csv(DATA / "related_searches.csv", related)
     write_csv(DATA / "sales_growth.csv", sales)
+    write_csv(DATA / "pinterest_trends.csv", pinterest_trends)
+    write_csv(DATA / "pinterest_weekly.csv", pinterest_weekly)
 
 
 if __name__ == "__main__":

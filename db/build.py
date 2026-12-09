@@ -35,6 +35,8 @@ def _(mo):
     **Sources:** Google Trends, https://trends.google.com, United States,
     past 5 years, downloaded on 2026-11-29. Statista, prestige beauty sales growth
     by segment (data from Circana, Q1 2026 against Q1 2025), downloaded on 2026-12-08.
+    Pinterest Trends, https://trends.pinterest.com, United States, Beauty, top yearly
+    trends, 365 days ending 2026-12-05.
     """)
     return
 
@@ -79,8 +81,35 @@ def _():
         growth_pct  INTEGER NOT NULL,
         PRIMARY KEY (category_id, period)
     );
+
+    CREATE TABLE pinterest_trends (
+        category_id        INTEGER NOT NULL REFERENCES categories (category_id),
+        trend              VARCHAR NOT NULL,
+        rank               INTEGER NOT NULL,
+        normalized_volume  INTEGER CHECK (normalized_volume BETWEEN 0 AND 100),
+        weekly_change_pct  INTEGER NOT NULL,
+        monthly_change_pct INTEGER NOT NULL,
+        yearly_change_pct  INTEGER NOT NULL,
+        PRIMARY KEY (category_id, trend)
+    );
+
+    CREATE TABLE pinterest_weekly (
+        category_id INTEGER NOT NULL,
+        trend       VARCHAR NOT NULL,
+        week        DATE    NOT NULL,
+        volume      INTEGER NOT NULL CHECK (volume BETWEEN 0 AND 100),
+        PRIMARY KEY (category_id, trend, week),
+        FOREIGN KEY (category_id, trend) REFERENCES pinterest_trends (category_id, trend)
+    );
     """
-    TABLES = ["categories", "monthly_interest", "related_searches", "sales_growth"]
+    TABLES = [
+        "categories",
+        "monthly_interest",
+        "related_searches",
+        "sales_growth",
+        "pinterest_trends",
+        "pinterest_weekly",
+    ]
     return SCHEMA, TABLES
 
 
@@ -114,7 +143,9 @@ def _(mo):
     ## 3. Row Counts
 
     *Check yourself: 4 categories, 240 monthly rows (60 months × 4 categories),
-    200 related searches (50 × 4) and 4 sales growth rows.*
+    200 related searches (50 × 4), 4 sales growth rows, 111 Pinterest trends
+    (5 fragrance, 50 makeup, 14 hair care, 42 skin care) and 5,883 weekly
+    Pinterest rows (111 trends × 53 weeks).*
     """)
     return
 
@@ -158,7 +189,12 @@ def _(ask, built):
             (SELECT COUNT(*) FROM sales_growth) AS sales_before,
             (SELECT COUNT(*)
              FROM sales_growth AS s
-             JOIN categories AS c ON c.category_id = s.category_id) AS sales_after
+             JOIN categories AS c ON c.category_id = s.category_id) AS sales_after,
+            (SELECT COUNT(*) FROM pinterest_weekly) AS pinterest_weekly_before,
+            (SELECT COUNT(*)
+             FROM pinterest_weekly AS w
+             JOIN pinterest_trends AS t ON t.category_id = w.category_id AND t.trend = w.trend
+             JOIN categories AS c ON c.category_id = t.category_id) AS pinterest_weekly_after
     """)
     join_check
     return (join_check,)

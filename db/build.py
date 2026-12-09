@@ -1,0 +1,181 @@
+import marimo
+
+__generated_with = "0.9.0"
+app = marimo.App(width="medium")
+
+
+@app.cell
+def _():
+    import marimo as mo
+    import duckdb
+
+    database = mo.notebook_dir() / "database.duckdb"
+    data_dir = mo.notebook_dir() / "data"
+
+    def ask(sql, params=None):
+        with duckdb.connect(database, read_only=True) as _con:
+            return _con.sql(sql, params=params).pl()
+    return ask, data_dir, database, duckdb, mo
+
+
+@app.cell
+def _(mo):
+    mo.md(r"""
+    # Marma Radar: building the database
+
+    This notebook builds `database.duckdb` from three CSV files in `data/`.
+    `load_trends.py` writes those files from the Google Trends downloads in
+    `data/trends/`, so run it first:
+
+    ```
+    uv run python db/load_trends.py
+    uv run python db/build.py
+    ```
+
+    **Source:** Google Trends, https://trends.google.com, United States,
+    past 5 years, downloaded on 2026-11-29.
+    """)
+    return
+
+
+@app.cell
+def _(mo):
+    mo.md(r"""
+    ## 1. The Tables
+
+    `categories` comes first, because the other two tables point at it with a
+    foreign key, and a foreign key can only point at a table that already exists.
+    """)
+    return
+
+
+@app.cell
+def _():
+    SCHEMA = """
+    CREATE TABLE categories (
+        category_id INTEGER PRIMARY KEY,
+        name        VARCHAR NOT NULL UNIQUE
+    );
+
+    CREATE TABLE monthly_interest (
+        category_id INTEGER NOT NULL REFERENCES categories (category_id),
+        month       DATE    NOT NULL,
+        interest    INTEGER NOT NULL CHECK (interest BETWEEN 0 AND 100),
+        PRIMARY KEY (category_id, month)
+    );
+
+    CREATE TABLE related_searches (
+        category_id     INTEGER NOT NULL REFERENCES categories (category_id),
+        query           VARCHAR NOT NULL,
+        search_interest INTEGER NOT NULL CHECK (search_interest BETWEEN 0 AND 100),
+        increase_pct    INTEGER NOT NULL,
+        PRIMARY KEY (category_id, query)
+    );
+    """
+    TABLES = ["categories", "monthly_interest", "related_searches"]
+    return SCHEMA, TABLES
+
+
+@app.cell
+def _(mo):
+    mo.md(r"""
+    ## 2. Loading the Data
+
+    The cell deletes the old database, creates the tables, and copies each CSV
+    file into its table. If a row breaks a rule above, DuckDB refuses it and
+    the cell stops with an error.
+    """)
+    return
+
+
+@app.cell
+def _(SCHEMA, TABLES, data_dir, database, duckdb):
+    database.unlink(missing_ok=True)
+    with duckdb.connect(database) as _con:
+        _con.execute(SCHEMA)
+        for _table in TABLES:
+            _path = str(data_dir / f"{_table}.csv")
+            _con.execute(f"INSERT INTO {_table} SELECT * FROM read_csv(?, header = true)", [_path])
+    built = True
+    return (built,)
+
+
+@app.cell
+def _(mo):
+    mo.md(r"""
+    ## 3. Row Counts
+
+    *Check yourself: 4 categories, 240 monthly rows (60 months × 4 categories)
+    and 200 related searches (50 × 4).*
+    """)
+    return
+
+
+@app.cell
+def _(TABLES, ask, built):
+    built
+    _parts = []
+    for _table in TABLES:
+        _parts.append(f"SELECT '{_table}' AS table_name, COUNT(*) AS n_rows FROM {_table}")
+    row_counts = ask(" UNION ALL ".join(_parts))
+    row_counts
+    return (row_counts,)
+
+
+@app.cell
+def _(mo):
+    mo.md(r"""
+    ## 4. The Joins Keep Every Row
+
+    Each row of `monthly_interest` and `related_searches` points at exactly one
+    category, so joining them to `categories` should neither drop nor repeat a
+    row. The counts before and after each join should match.
+    """)
+    return
+
+
+@app.cell
+def _(ask, built):
+    built
+    join_check = ask("""
+        SELECT
+            (SELECT COUNT(*) FROM monthly_interest) AS monthly_before,
+            (SELECT COUNT(*)
+             FROM monthly_interest AS m
+             JOIN categories AS c ON c.category_id = m.category_id) AS monthly_after,
+            (SELECT COUNT(*) FROM related_searches) AS related_before,
+            (SELECT COUNT(*)
+             FROM related_searches AS r
+             JOIN categories AS c ON c.category_id = r.category_id) AS related_after
+    """)
+    join_check
+    return (join_check,)
+
+
+@app.cell
+def _(mo):
+    mo.md(r"""
+    ## 5. A First Look
+
+    The fastest-rising related searches in one category, the kind of answer the
+    product will show. The category name goes in as a parameter with `?`.
+    """)
+    return
+
+
+@app.cell
+def _(ask, built):
+    built
+    ask("""
+        SELECT c.name AS category, r.query, r.search_interest, r.increase_pct
+        FROM related_searches AS r
+        JOIN categories AS c ON c.category_id = r.category_id
+        WHERE c.name = ?
+        ORDER BY r.increase_pct DESC
+        LIMIT 5
+    """, params=["fragrance"])
+    return
+
+
+if __name__ == "__main__":
+    app.run()

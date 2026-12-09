@@ -1,0 +1,201 @@
+category_id,query,search_interest,increase_pct
+1,best skin care,100,20
+1,skin care products,88,-9
+1,skin care routine,64,20
+1,skincare,41,30
+1,korean skin care,34,50
+1,best skin care products,23,-10
+1,acne skin care,23,-8
+1,skin care near me,23,40
+1,beauty,21,10
+1,skin care set,21,250
+1,best skin care routine,16,20
+1,men skin care,15,20
+1,natural skin care,14,-30
+1,men's skin care,13,140
+1,skin care order,12,70
+1,skin care brands,12,40
+1,skin care kit,12,90
+1,makeup,11,10
+1,skin care clinic,11,70
+1,skin care for men,11,20
+1,organic skin care,11,-30
+1,urgent care,10,80
+1,dermatology skin care,10,40
+1,kids skin care,10,350
+1,retinol,10,40
+1,bubble skin care,9,1700
+1,face mask,9,40
+1,skin care steps,9,70
+1,bubble,9,1600
+1,face mask skin care,9,40
+1,ulta,9,10
+1,skin cancer,8,70
+1,eminence skin care,8,6
+1,sephora skin care,8,10
+1,anti aging skin care,8,-30
+1,ulta skin care,8,-2
+1,sephora,8,0
+1,korean skin care products,7,60
+1,skin care for oily skin,7,-10
+1,ordinary skin care,7,-20
+1,best korean skin care,7,70
+1,advanced skin care,6,20
+1,skin care for kids,6,400
+1,skin care face wash,6,1
+1,cerave,6,80
+1,skincare routine,6,30
+1,good skin care products,6,40
+1,hyaluronic acid,5,70
+1,best skin care for aging skin,5,20
+1,mens skin care,5,3
+2,best makeup,100,10
+2,eye makeup,67,-3
+2,makeup bag,61,130
+2,foundation makeup,49,20
+2,makeup artist,48,-8
+2,foundation,48,10
+2,makeup set,44,90
+2,makeup near me,40,20
+2,makeup remover,39,40
+2,makeup vanity,37,10
+2,vanity,37,10
+2,makeup brushes,34,-30
+2,makeup looks,33,-30
+2,makeup mirror,27,20
+2,makeup kit,27,30
+2,ulta,27,0
+2,sephora,27,-4
+2,ulta makeup,26,-3
+2,sephora makeup,26,-8
+2,make up,25,-20
+2,natural makeup,23,-2
+2,makeup palette,23,-20
+2,halloween makeup,23,-40
+2,makeup products,22,40
+2,wedding makeup,22,20
+2,makeup by mario,21,1400
+2,makeup primer,21,40
+2,primer makeup,20,40
+2,makeup brands,20,10
+2,how to do makeup,20,9
+2,makeup ideas,19,-30
+2,clinique,19,50
+2,makeup tutorial,18,-40
+2,mac makeup,17,-50
+2,makeup forever,17,-10
+2,milk makeup,17,10
+2,makeup case,16,30
+2,nyx makeup,16,100
+2,seint makeup,15,750
+2,elf makeup,14,30
+2,makeup organizer,14,-10
+2,elf,14,30
+2,permanent makeup,13,-8
+2,cat makeup,13,2
+2,makeup wipes,13,40
+2,laura geller makeup,13,1150
+2,laura geller,12,1150
+2,makeup sale,12,20
+2,makeup bags,12,20
+2,makeup revolution,12,-20
+3,fragrance oil,100,-10
+3,perfume,78,10
+3,men's fragrance,47,150
+3,home fragrance,40,60
+3,women's fragrance,40,350
+3,men fragrance,38,30
+3,cologne,33,20
+3,fragrance notes,31,250
+3,fragrance oils,27,-40
+3,hair fragrance,27,80
+3,fragrance world,26,600
+3,car fragrance,22,160
+3,fragrance near me,22,80
+3,fragrance net,22,-70
+3,fragrance buy,19,30
+3,vanilla fragrance,19,110
+3,aura fragrance,18,1100
+3,fragrance diffuser,17,40
+3,fragrance store,17,50
+3,mens fragrance,16,-20
+3,reddit fragrance,16,190
+3,fragrance sale,15,20
+3,bath and body works,15,-7
+3,fragrance shop,14,40
+3,fragrance meaning,12,100
+3,clean fragrance,12,80
+3,dior,12,50
+3,fragrance bar,12,120
+3,dior fragrance,12,50
+3,jeremy fragrance,11,70
+3,sephora fragrance,11,1
+3,chanel fragrance,11,-20
+3,ulta,10,2
+3,sephora,10,-3
+3,fragrance free shampoo,10,10
+3,tom ford,10,3
+3,ulta fragrance,9,0
+3,louis vuitton,9,200
+3,fragrance free soap,9,-10
+3,ysl,9,130
+3,tom ford fragrance,9,-2
+3,oud fragrance,9,80
+3,louis vuitton fragrance,9,250
+3,ysl fragrance,9,130
+3,fragrance usa,9,150
+3,creed,8,20
+3,fragrance free lotion,8,3
+3,fragrance outlet,8,-30
+3,creed fragrance,8,20
+3,versace fragrance,8,20
+4,best hair care,100,60
+4,hair care products,86,-20
+4,hair products,86,-20
+4,skin care,63,30
+4,black hair care,50,10
+4,hair oil,39,50
+4,how to take care of hair,35,-10
+4,hair care near me,35,30
+4,natural hair care,34,-40
+4,curly hair care,33,5
+4,hair salon,27,-20
+4,best hair care products,21,1
+4,hair care routine,20,40
+4,family hair care,19,30
+4,urgent care,17,20
+4,hair care for men,15,60
+4,hair mask,15,80
+4,hair care brands,14,90
+4,wavy hair care,12,50
+4,skin care products,9,-5
+4,hair care tips,9,10
+4,black hair care products,9,-40
+4,care credit,9,100
+4,hair extensions,9,10
+4,laser hair removal,9,20
+4,melanin,9,-10
+4,melanin hair care,8,-30
+4,custom hair care,8,250
+4,prose hair care,7,70
+4,navy hair care,7,50
+4,we care hair,7,90
+4,monday hair care,7,350
+4,mens hair care,7,20
+4,hair types,7,80
+4,total hair care,7,160
+4,prose hair,7,60
+4,prose,7,60
+4,hair care for wavy hair,7,50
+4,korean hair care,7,180
+4,ulta,6,-8
+4,pattern hair care,6,60
+4,curly hair products,6,-4
+4,how to take care of your hair,6,-20
+4,ag hair care,6,5
+4,natural hair care products,6,-60
+4,curly hair care products,6,-8
+4,ag care hair,6,7
+4,elite hair care,6,60
+4,how to care for curly hair,6,-5
+4,dove hair care,6,30

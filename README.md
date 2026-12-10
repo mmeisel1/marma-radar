@@ -39,11 +39,12 @@ Marma Radar is for brand and marketing teams at beauty retailers and brands. Pic
 
 The last cell of [app.py](https://github.com/mmeisel1/marma-radar/blob/main/app.py#L569) computes the holiday lift for each category again, with a plain Python loop over `db/data/monthly_interest.csv`, and compares it with the SQL query the product uses. All four categories agree: fragrance 13.4%, makeup 8.9%, skin care 2.6% and hair care −11.0%.
 
+
 ## My SQL Join and AI Step
 
-(In your own words, with links to the cells:
-- **The join:** `searches_vs_sales` ([app.py line 199](https://github.com/mmeisel1/marma-radar/blob/main/app.py#L199)) or `pinterest_weekly_for` ([line 240](https://github.com/mmeisel1/marma-radar/blob/main/app.py#L240)): what it joins, on which column, and why the user needs it.
-- **The AI step:** `choose_question_type` ([line 107](https://github.com/mmeisel1/marma-radar/blob/main/app.py#L107)) and `write_takeaways` ([line 128](https://github.com/mmeisel1/marma-radar/blob/main/app.py#L128)), plus the number check ([line 470](https://github.com/mmeisel1/marma-radar/blob/main/app.py#L470)): what each does and why the product needs it.)
+The join ([`searches_vs_sales`, app.py line 199](https://github.com/mmeisel1/marma-radar/blob/main/app.py#L199)) connects three tables on `category_id`: `categories`, the Q1 2025 and Q1 2026 search interest from `monthly_interest`, and `sales_growth`. For each category, the user sees search growth next to sales growth. I need it because it captures the full story: whether rising searches have real sales behind them.
+
+The AI step has two jobs. First, [`choose_question_type`](https://github.com/mmeisel1/marma-radar/blob/main/app.py#L107) reads the user's question and labels it `invest` or `timing`, which decides which query runs. Then [`write_takeaways`](https://github.com/mmeisel1/marma-radar/blob/main/app.py#L128) turns the numbers from all three data sources into three takeaways. The product needs it because it gives businesses an actionable insight and guidance on what the trends and data reveal. To make sure the model doesn't invent numbers, [the check at line 470](https://github.com/mmeisel1/marma-radar/blob/main/app.py#L470) compares every number in the takeaways with the data the model was given, and shows a warning if one doesn't match.
 
 ## The Verification Question
 

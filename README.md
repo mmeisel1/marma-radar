@@ -12,21 +12,63 @@ My database has three tables: `categories` (one row per category), `monthly_inte
 
 The AI step reads the question the user picked or typed, decides which data answers it (seasonal monthly interest for timing questions, or the fastest-rising searches for "what to invest in" questions), and then turns the numbers my query returns into two or three takeaways in plain language. The product needs it because a brand manager deciding on budgets wants to know what the numbers mean for their next move, not just read a chart, and because the related searches are messy (brands, products and off-topic searches like "urgent care" are mixed together) and need a reader to make sense of them.
 
-## How to use it
-**Open it:** https://marma-radar.onrender.com (on the free plan it sleeps when nobody has used it for a while, so the first visit can take a minute)
-1. Open this folder in a terminal.
-2. `uv sync`
-3. `uv run python db/build.py`, with the path to your notebook in place of `uv run marimo run app.py`, angle brackets included.
-
-
 ### What Changed While Building
 
 - **A fourth table, `sales_growth`.** Prestige beauty sales growth by category for Q1 2026 against Q1 2025 (data from Circana, via Statista), so the product can show whether searches have sales behind them. A three-table query joins `categories`, the Q1 search averages from `monthly_interest`, and `sales_growth` on `category_id`.
-- **Rising searches are ranked by interest gained, not by % increase.** Interest gained is the search interest now minus what it was before the increase, so a big % on a small search no longer tops the list.
+- **Two Pinterest tables, `pinterest_trends` and `pinterest_weekly`.** Pinterest's top yearly beauty trends for each category, and their search volume week by week, as a second demand signal from the platform where people look for inspiration before they buy.
+- **Rising searches are ranked by interest gained, not by % increase.** Interest gained is the search interest now minus what it was before the increase, so a big % on a small search no longer tops the list. Pinterest trends are ranked the same way.
 - **"Monthly and yearly growth" became two concrete measures:** the holiday lift (average interest in November and December against the other months, for every category) and the search growth from Q1 2025 to Q1 2026.
 - **The AI step has two jobs:** it labels the question as `invest` or `timing`, which picks the query, and it writes three takeaways from the query's numbers. The app lists any number in the takeaways that is not in the data.
 - **The user picks a category and types a question,** then clicks Show me.
-- Also added Pinterest search data by category similar to Google Trends.
+
+## How to use it
+
+**Open it:** https://marma-radar.onrender.com (on the free plan it sleeps when nobody has used it for a while, so the first visit can take a minute)
+
+**Walkthrough video:** (link to come)
+
+Marma Radar is for brand and marketing teams at beauty retailers and brands. Pick a category, ask a question such as "Which trend should we invest more in?" or "Which category should we focus on during the holiday season?", and click Show me. You get three takeaways, then the evidence behind them: Google searches, prestige sales and Pinterest trends.
+
+**To run it on your own computer:** in a Terminal in this folder, run `uv sync`, then `uv run python db/build.py`, then `uv run marimo run app.py`.
+
+## The Person Who Tried It
+
+(Aamina Shabazz, brand marketing manager at Sephora: what she did with it, what she asked, and what I changed after.)
+
+## How I Know These Numbers Are Right
+
+The last cell of [app.py](https://github.com/mmeisel1/marma-radar/blob/main/app.py#L569) computes the holiday lift for each category again, with a plain Python loop over `db/data/monthly_interest.csv`, and compares it with the SQL query the product uses. All four categories agree: fragrance 13.4%, makeup 8.9%, skin care 2.6% and hair care −11.0%.
+
+## My SQL Join and AI Step
+
+(In your own words, with links to the cells:
+- **The join:** `searches_vs_sales` ([app.py line 199](https://github.com/mmeisel1/marma-radar/blob/main/app.py#L199)) or `pinterest_weekly_for` ([line 240](https://github.com/mmeisel1/marma-radar/blob/main/app.py#L240)): what it joins, on which column, and why the user needs it.
+- **The AI step:** `choose_question_type` ([line 107](https://github.com/mmeisel1/marma-radar/blob/main/app.py#L107)) and `write_takeaways` ([line 128](https://github.com/mmeisel1/marma-radar/blob/main/app.py#L128)), plus the number check ([line 470](https://github.com/mmeisel1/marma-radar/blob/main/app.py#L470)): what each does and why the product needs it.)
+
+## The Verification Question
+
+(One piece of AI output you did not accept as-is: what it gave you, what you changed, how you knew, and a commit or cell.)
+
+## Going Further
+
+- **Two more data sources beside Google Trends:** prestige sales growth from Circana (via Statista) and Pinterest Trends, each loaded by `db/load_trends.py` into its own table and joined to `categories`.
+- **Volume weighting:** rising searches and Pinterest trends are ranked by the interest they gained, not by their % increase, so small searches with huge percentages don't top the list.
+- **A check on the AI:** the app lists any number in the takeaways that is not in the data the model was given.
+- **Formatting and color:** one color per category across every chart, and commas and % signs in every table.
+
+## The Data
+
+- **Google Trends**, https://trends.google.com, United States, past 5 years (December 2021 to November 2026), downloaded on 2026-11-29. The five files Google exported are in `db/data/trends/`.
+- **Prestige beauty sales growth by segment, Q1 2026 against Q1 2025**: data from Circana, downloaded from Statista ("Prestige beauty sales growth in the United States in 2026, by segment") on 2026-12-08. The file is in `db/data/sales/`.
+- **Pinterest Trends**, https://trends.pinterest.com, United States, interest Beauty, top yearly trends for each category keyword, 365 days ending 2026-12-05. The four exports are in `db/data/pinterest/`.
+
+To rebuild the database: `uv run python db/load_trends.py` turns the downloaded files into the CSV files in `db/data/`, and `uv run python db/build.py` builds `db/database.duckdb` from them.
 
 ### Limitations
-The data is pre-downloaded so it's not automated in real time. Data from Google trends is from 6 years whilst Pinterest trends data is top yearly trends. This data would have to be manually refreshed every month.
+
+- **Not real time.** The data was downloaded by hand, so it does not update on its own. To stay current, the Google Trends, Pinterest and sales files would have to be downloaded again and the database rebuilt every month.
+- **The three sources cover different periods.** Google Trends covers 5 years, month by month (December 2021 to November 2026). Pinterest covers only the last year, week by week, and only its top yearly trends, which is just 5 trends for fragrance. The sales data is a single quarter (Q1 2026 against Q1 2025).
+- **Searches are a proxy for demand, not sales.** Google and Pinterest numbers are scaled from 0 to 100 within each download, so they show direction and relative size, not how many people searched. They also can't be compared directly with each other.
+- **The sales data is prestige only.** It covers department store and specialty beauty, not drugstore or mass brands.
+- **Small numbers swing a lot.** Hair care's Google interest is only 3 to 8, so its growth percentages are large but rest on very few points.
+- **One unexplained jump.** In April to June 2026, all four categories rise together in Google Trends, which may be a change in how Google measures rather than a real trend.

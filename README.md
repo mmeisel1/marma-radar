@@ -46,9 +46,12 @@ The join ([`searches_vs_sales`, app.py line 199](https://github.com/mmeisel1/mar
 
 The AI step has two jobs. First, [`choose_question_type`](https://github.com/mmeisel1/marma-radar/blob/main/app.py#L107) reads the user's question and labels it `invest` or `timing`, which decides which query runs. Then [`write_takeaways`](https://github.com/mmeisel1/marma-radar/blob/main/app.py#L128) turns the numbers from all three data sources into three takeaways. The product needs it because it gives businesses an actionable insight and guidance on what the trends and data reveal. To make sure the model doesn't invent numbers, [the check at line 470](https://github.com/mmeisel1/marma-radar/blob/main/app.py#L470) compares every number in the takeaways with the data the model was given, and shows a warning if one doesn't match.
 
+
 ## The Verification Question
 
-(One piece of AI output you did not accept as-is: what it gave you, what you changed, how you knew, and a commit or cell.)
+**1. Ranking rising searches.** The first version of the product ranked the rising Google searches by their % increase. That put small searches at the top, such as "aura fragrance" (search interest 18, +1,100%) and Makeup by Mario (interest 21, +1,400%). I did not accept it because the data was shown in a misleading way, mainly spotlighting trends with the highest growth without considering if it had the volume to back it up. I asked for the ranking to take search volume into account, so it now uses *interest gained*: the search interest now minus what it was before the increase. I knew the new ranking was better because it shows a more accurate story on which trends brands should look at more closely: women's fragrance (interest 40) and men's fragrance (interest 47) moved to the top, while aura fragrance dropped to fifth. See commit `8a88f84` and the [`rising_searches` cell](https://github.com/mmeisel1/marma-radar/blob/main/app.py#L161).
+
+**2. The "duplicate" Pinterest files.** My agent told me that every Pinterest export was in my repository twice, and gave me a command to delete four of them. Before running it, I double checked since I felt this was not the case because everything was running well. I only saw four files, so I asked how it had checked. It checked again against the files committed to git, found the extra four were leftovers in its own working copy, not in my repository, and said it had been wrong. I did not run the command, so nothing was deleted. Commit `2e1541c` shows the four Pinterest files I added. This taught me to check and think before actioning any steps AI suggests.
 
 ## Going Further
 

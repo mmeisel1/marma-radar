@@ -20,6 +20,7 @@ The AI step reads the question the user picked or typed, decides which data answ
 - **"Monthly and yearly growth" became two concrete measures:** the holiday lift (average interest in November and December against the other months, for every category) and the search growth from Q1 2025 to Q1 2026.
 - **The AI step has two jobs:** it labels the question as `invest` or `timing`, which picks the query, and it writes three takeaways from the query's numbers. The app lists any number in the takeaways that is not in the data.
 - **The user picks a category and types a question,** then clicks Show me.
+- **The person who tried it:** I first planned to ask a brand marketing manager at Sephora but Diana Reyes at SharkNinja tried it instead
 
 ## How to use it
 
@@ -33,7 +34,7 @@ Marma Radar is for brand and marketing teams at beauty retailers and brands. Pic
 
 ## The Person Who Tried It
 
-(Aamina Shabazz, brand marketing manager at Sephora: what she did with it, what she asked, and what I changed after.)
+The person outside this course who will try it is Diana Reyes, Geo Expansion Program Manager at SharkNinja, who also did the MSBA at Babson and graduated in 2025. . SharkNinja sells beauty devices such as hair care tools, and has been expanding into face and skin care with tools like an LED mask and a depuffing device, so the hair care and skin care categories are directly relevant to her company.
 
 ## How I Know These Numbers Are Right
 

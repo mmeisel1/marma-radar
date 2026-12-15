@@ -2,7 +2,7 @@
 
 ## The Plan
 
-Marma Radar is for beauty retailers and beauty brands trying to decide their next move and where to prioritize their efforts and budgets. It breaks down the biggest categories and trends in beauty, how they are shifting, and which ones have demand behind them, using Google search interest as a proxy, so they can use it to inform their business and product strategy. The person outside this course who will try it is Aamina Shabazz, a brand marketing manager at Sephora; we worked together at Aesop.
+Marma Radar is for beauty retailers and beauty brands trying to decide their next move and where to prioritize their efforts and budgets. It breaks down the biggest categories and trends in beauty, how they are shifting, and which ones have demand behind them, using Google search interest as a proxy, so they can use it to inform their business and product strategy. The person outside this course who will try it is Diana Reyes, Geo Expansion Program Manager at SharkNinja, who also did the MSBA at Babson and graduated in 2025.
 
 They pick a category and a question, such as "Which trend should we invest more in?" or "Which category should we focus on during the holiday season?", and they see a chart and takeaways.
 
@@ -34,7 +34,9 @@ Marma Radar is for brand and marketing teams at beauty retailers and brands. Pic
 
 ## The Person Who Tried It
 
-The person outside this course who will try it is Diana Reyes, Geo Expansion Program Manager at SharkNinja, who also did the MSBA at Babson and graduated in 2025. . SharkNinja sells beauty devices such as hair care tools, and has been expanding into face and skin care with tools like an LED mask and a depuffing device, so the hair care and skin care categories are directly relevant to her company.
+Diana Reyes, Geo Expansion Program Manager at SharkNinja and a 2025 graduate of Babson's MSBA, tried Marma Radar. SharkNinja sells hair care tools and has been expanding into face and skin care devices, such as an LED mask and a depuffing tool. She picked hair care and asked "What is trending in hair care?". She suggested three things: data on which audiences lean into which keywords, so a brand knows who it can convert or win over; a beauty tools category, which would make the radar more useful for SharkNinja; and a way to turn the most popular keywords into social copy.
+
+**What I changed after:** I built her third idea. A new section, Social Copy Ideas, lets the user pick a platform and a tone, and the AI writes three post options built on the category's top rising Google searches and Pinterest trends, in a text box the team can edit before posting. It leaves out searches that are just another category's name, like "skin care" inside hair care, which the takeaways had flagged when Diana tried it. Audience segments (Pinterest can filter by age and gender) and a beauty tools category are the next steps; both need new data downloads.
 
 ## How I Know These Numbers Are Right
 

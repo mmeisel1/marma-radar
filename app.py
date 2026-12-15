@@ -27,7 +27,7 @@ def _(mo):
     mo.md(r"""
     # Marma Radar
 
-    **    **Where should a beauty brand put its effort and budget next?** Pick a category,
+        **Where should a beauty brand put its effort and budget next?** Pick a category,
     ask a question, and Marma Radar reads three signals for you: five years of US
     Google searches, the trends breaking on Pinterest (where shoppers go for
     inspiration before they buy), and prestige sales growth from Circana, via

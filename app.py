@@ -27,7 +27,7 @@ def _(mo):
     mo.md(r"""
     # Marma Radar
 
-        **Where should a beauty brand put its effort and budget next?** Pick a category,
+    **Where should a beauty brand put its effort and budget next?** Pick a category,
     ask a question, and Marma Radar reads three signals for you: five years of US
     Google searches, the trends breaking on Pinterest (where shoppers go for
     inspiration before they buy), and prestige sales growth from Circana, via
@@ -142,7 +142,27 @@ def _(MODEL, client, text_of):
         )
         return text_of(model_reply)
 
-    return choose_question_type, write_takeaways
+    def write_social_copy(category_name, platform, tone, keywords):
+        # Diana's feedback: turn the searches people make into social copy the team can adapt.
+        model_reply = client.messages.create(
+            model=MODEL,
+            max_tokens=700,
+            thinking={"type": "disabled"},
+            system=(
+                "You write social media copy for the marketing team of a beauty brand. "
+                f"Write 3 short post options for {platform} in a {tone} tone about {category_name}. "
+                "Build each post around one or two of the search keywords the user gives you, "
+                "using their exact wording so the post matches what people search for. "
+                "For each option write: a hook line, one or two sentences, a call to action, "
+                "and 3 to 5 hashtags made from the keywords. Number the options 1 to 3 and "
+                "use plain text, no markdown. Do not invent statistics, prices or product "
+                "claims, and do not name any brand that appears in the keywords."
+            ),
+            messages=[{"role": "user", "content": "Search keywords, most popular first:\n" + "\n".join(keywords)}],
+        )
+        return text_of(model_reply)
+
+    return choose_question_type, write_social_copy, write_takeaways
 
 
 @app.cell(hide_code=True)
@@ -558,6 +578,54 @@ def _(
             "categories rise together in Google Trends, which may be a change in how Google measures "
             "rather than a real trend.*"
         ),
+    ])
+    return
+
+
+@app.cell
+def _(chosen, mo):
+    platform = mo.ui.dropdown(["Instagram", "TikTok", "Pinterest"], value="Instagram", label="Platform")
+    tone = mo.ui.dropdown(["expert", "playful", "luxury", "community"], value="expert", label="Tone")
+    copy_go = mo.ui.run_button(label="Suggest social copy")
+    mo.vstack([
+        mo.md(f"## Social Copy Ideas for {chosen}"),
+        mo.md(
+            "Turn what people search for into post ideas. The copy is built on the category's "
+            "top rising Google searches and Pinterest trends. Edit it before you post."
+        ),
+        mo.hstack([platform, tone, copy_go], justify="start"),
+    ])
+    return copy_go, platform, tone
+
+
+@app.cell
+def _(
+    ask,
+    chosen,
+    copy_go,
+    mo,
+    pinterest_rising,
+    platform,
+    rising_searches,
+    tone,
+    write_social_copy,
+):
+    mo.stop(not copy_go.value, mo.md("*Pick a platform and a tone, then click **Suggest social copy**.*"))
+
+    # Leave out searches that are just another category's name, like "skin care" inside hair care.
+    _other_names = ask("SELECT name FROM categories WHERE name <> ?", params=[chosen])["name"].to_list()
+    copy_keywords = []
+    for _query in rising_searches(chosen)["query"].to_list():
+        if _query not in _other_names:
+            copy_keywords.append(_query)
+    for _row in pinterest_rising(chosen).iter_rows(named=True):
+        if _row["volume_gained"] > 0 and _row["trend"] not in copy_keywords:
+            copy_keywords.append(_row["trend"])
+
+    social_copy = write_social_copy(chosen, platform.value, tone.value, copy_keywords)
+    mo.vstack([
+        mo.md("**Built from these searches:** " + ", ".join(copy_keywords)),
+        mo.ui.text_area(value=social_copy, full_width=True, rows=16),
     ])
     return
 

@@ -101,6 +101,39 @@ def _():
         PRIMARY KEY (category_id, trend, week),
         FOREIGN KEY (category_id, trend) REFERENCES pinterest_trends (category_id, trend)
     );
+
+    CREATE TABLE products (
+        product_id  INTEGER PRIMARY KEY,
+        name        VARCHAR NOT NULL UNIQUE,
+        category_id INTEGER NOT NULL REFERENCES categories (category_id)
+    );
+
+    CREATE TABLE product_interest (
+        product_id INTEGER NOT NULL REFERENCES products (product_id),
+        month      DATE    NOT NULL,
+        interest   INTEGER NOT NULL CHECK (interest BETWEEN 0 AND 100),
+        PRIMARY KEY (product_id, month)
+    );
+
+    CREATE TABLE product_queries (
+        product_id      INTEGER NOT NULL REFERENCES products (product_id),
+        rank            INTEGER NOT NULL,
+        query           VARCHAR NOT NULL,
+        search_interest INTEGER NOT NULL CHECK (search_interest BETWEEN 0 AND 100),
+        increase_pct    INTEGER,
+        breakout        BOOLEAN NOT NULL,
+        PRIMARY KEY (product_id, rank)
+    );
+
+    CREATE TABLE product_topics (
+        product_id      INTEGER NOT NULL REFERENCES products (product_id),
+        rank            INTEGER NOT NULL,
+        topic           VARCHAR NOT NULL,
+        search_interest INTEGER NOT NULL CHECK (search_interest BETWEEN 0 AND 100),
+        increase_pct    INTEGER,
+        breakout        BOOLEAN NOT NULL,
+        PRIMARY KEY (product_id, rank)
+    );
     """
     TABLES = [
         "categories",
@@ -109,6 +142,10 @@ def _():
         "sales_growth",
         "pinterest_trends",
         "pinterest_weekly",
+        "products",
+        "product_interest",
+        "product_queries",
+        "product_topics",
     ]
     return SCHEMA, TABLES
 

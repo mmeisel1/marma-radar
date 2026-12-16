@@ -1,0 +1,201 @@
+product_id,rank,topic,search_interest,increase_pct,breakout
+6,1,Body spray,100,20,False
+6,2,Perfume,27,180,False
+6,3,Bath & Body Works,18,500,False
+6,4,Hair,13,100,False
+6,5,Victoria's Secret,12,300,False
+6,6,Mist,11,120,False
+6,7,Spray (Liquid drop),10,160,False
+6,8,Victoria's Secret (Lingerie company),8,-60,False
+6,9,Human body,8,-50,False
+6,10,Victoria's Secret,6,,True
+6,11,Vanilla (Food),6,90,False
+6,12,EOS,5,,True
+6,13,Sol de Janeiro,5,600,False
+6,14,Lotion,5,-40,False
+6,15,OUAI,3,1200,False
+6,16,Ariana Grande,3,30,False
+6,17,Odor,3,20,False
+6,18,Shower gel,3,-10,False
+6,19,Bath & Body Works (Retail-store chain),3,-90,False
+6,20,Victoria's Secret PINK (Victoria's Secret),3,-40,False
+6,21,OUAI St. Barts Hair Body Mist (Body spray),3,,True
+6,22,Sol de Janeiro Brazilian Crush Cheirosa 62 Body Mist (Body spray),3,,True
+6,23,Mist,3,-90,False
+6,24,Fragrance,2,300,False
+6,25,Body Oil,2,120,False
+4,1,Eye,100,10,False
+4,2,Eye shadow,97,-7,False
+4,3,L'Oréal Paris,14,6,False
+4,4,Palette (Painting),12,10,False
+4,5,MAC Cosmetics,11,110,False
+4,6,Crayon,11,90,False
+4,7,Clinique,10,40,False
+4,8,Pink (Tint),7,50,False
+4,9,Ivory (Color),5,100,False
+4,10,Palette,5,20,False
+4,11,Too Faced,5,10,False
+4,12,Bronze (Color),4,160,False
+4,13,Matte,4,110,False
+4,14,Cosmetics (Product line),4,-20,False
+4,15,Powder,3,50,False
+4,16,Satin (Type of weave),3,-20,False
+4,17,Eye Palettes,3,2400,False
+4,18,Seashell,3,40,False
+4,19,L'Oréal Colour Riche (Lip gloss),3,-30,False
+4,20,Bisque (Soup),3,110,False
+4,21,Paris (Capital of France),3,-4,False
+4,22,Too Faced Crystal Whips Shimmering Liquid Eye Shadow (Eye shadow),3,0,False
+4,23,Glitter,2,70,False
+4,24,Cream (Pharmacy),2,10,False
+4,25,Brown (Color),2,50,False
+2,1,Mask,100,-10,False
+2,2,Face,97,-1,False
+2,3,Face mask (Gridiron football),37,650,False
+2,4,Facial mask,20,180,False
+2,5,Cloth face mask,13,10,False
+2,6,Skin,6,110,False
+2,7,Surgical mask,5,-90,False
+2,8,Light-emitting diode,5,950,False
+2,9,Skin care (Drug class),3,450,False
+2,10,Acne (Condition),2,700,False
+2,11,Full-face diving mask,2,70,False
+2,12,Continuous positive airway pressure,2,250,False
+2,13,Light therapy,2,2250,False
+2,14,Clay,2,100,False
+2,15,Collagen,2,750,False
+2,16,Balaclava (Clothing),2,200,False
+2,17,Cream (Pharmacy),1,180,False
+2,18,Do it yourself,1,-70,False
+2,19,Honey (Food),1,30,False
+2,20,Moisturizer,1,110,False
+2,21,Exfoliation,1,70,False
+2,22,Korean (Spoken language),1,250,False
+2,23,Cleanser,1,30,False
+2,24,Ghostface (Scream),1,1350,False
+2,25,Diving mask (Sports equipment),1,60,False
+8,1,Hair dryer,100,-3,False
+8,2,Hair,96,2,False
+8,3,Dyson,22,800,False
+8,4,Clothes dryer,12,-60,False
+8,5,Drying,10,1,False
+8,6,Hairbrush,7,-5,False
+8,7,SharkNinja,7,4700,False
+8,8,Brush,7,40,False
+8,9,Revlon,6,-6,False
+8,10,Dyson Supersonic Hair Dryer (Hair dryer),4,-40,False
+8,11,Conair,3,80,False
+8,12,Dyson Supersonic,3,,True
+8,13,BaByliss,2,-4,False
+8,14,Ion,2,30,False
+8,15,Hair Straightener,2,100,False
+8,16,dryer,2,,True
+8,17,T3 Micro,2,1,False
+8,18,Heat,1,3,False
+8,19,Supersonic (Hair dryer),1,,True
+8,20,Dyson (Company),1,-90,False
+8,21,L'ange,1,600,False
+8,22,RevAir,1,900,False
+8,23,Voltage,1,70,False
+8,24,Ulta Beauty (Beauty salon company),1,-30,False
+8,25,Hair iron,1,-40,False
+7,1,Hair,100,-7,False
+7,2,Oil (Chemical compound),100,0,False
+7,3,Hair oil,26,350,False
+7,4,Human hair growth,12,-20,False
+7,5,Rosemary (Plant),9,300,False
+7,6,Coconut oil (Edible oil),9,-60,False
+7,7,Coconut (Palms),9,-60,False
+7,8,Castor oil (Remedy),8,-40,False
+7,9,Hair Oils & Serums,7,1750,False
+7,10,Rosemary oil (Drug),6,300,False
+7,11,Hair loss,6,,True
+7,12,Shampoo,5,-3,False
+7,13,Argan oil,5,-30,False
+7,14,Scalp,5,50,False
+7,15,Olive oil (Oil),4,-40,False
+7,16,Olive (Plant),4,-50,False
+7,17,Product (Business),4,10,False
+7,18,Hair conditioner,3,-20,False
+7,19,Argan (Plant),3,-20,False
+7,20,Hair loss,3,-20,False
+7,21,Skin,3,-10,False
+7,22,Ricinus (Plant),3,130,False
+7,23,Tea (Beverage),3,130,False
+7,24,Tea tree oil (Medicinal),3,-40,False
+7,25,Hairstyling product,2,-9,False
+3,1,Mascara,100,-8,False
+3,2,Eyelash,9,10,False
+3,3,Maybelline,5,120,False
+3,4,Eye,5,9,False
+3,5,Cosmetics (Product line),4,-30,False
+3,6,Mask,4,-20,False
+3,7,L'Oréal Paris,4,250,False
+3,8,L'Oréal Telescopic (Mascara),4,70,False
+3,9,Waterproofing,3,-20,False
+3,10,Brown (Color),2,130,False
+3,11,Tarte,2,30,False
+3,12,Essence,2,90,False
+3,13,Lancôme,2,50,False
+3,14,Ulta Beauty,2,2650,False
+3,15,Ulta Beauty (Beauty salon company),2,-40,False
+3,16,Too Faced Better Than Sex Mascara (Mascara),2,-60,False
+3,17,Eye liner,2,-20,False
+3,18,Sephora (Retail),2,-30,False
+3,19,Waterproof,2,450,False
+3,20,Lips,2,40,False
+3,21,Ulta Beauty,2,,True
+3,22,¿Quién es la Máscara? (Mexican TV series),2,-7,False
+3,23,e.l.f. Cosmetics,1,1000,False
+3,24,SEPHORA,1,4050,False
+3,25,Sephora India,1,2350,False
+5,1,Perfume,100,200,False
+5,2,Fragrance,6,350,False
+5,3,Chanel (Fashion brand),3,110,False
+5,4,Bottle (Beer container),3,-10,False
+5,5,Dior,2,850,False
+5,6,Valentino (Fashion brand),2,2600,False
+5,7,Odor,2,30,False
+5,8,SAINT LAURENT (Fashion house),2,40,False
+5,9,Valentino (Fashion company),2,300,False
+5,10,Burberry (Fashion brand),2,190,False
+5,11,Eau de Cologne,2,6,False
+5,12,Versace (Fashion brand),2,70,False
+5,13,Ariana Grande,2,120,False
+5,14,Vanilla (Food),2,140,False
+5,15,Victoria's Secret,2,500,False
+5,16,Saint Laurent,2,1500,False
+5,17,Sephora (Retail),2,30,False
+5,18,Chanel (Fashion company),2,-60,False
+5,19,Gucci (Fashion brand),2,70,False
+5,20,Saint Laurent,1,,True
+5,21,SEPHORA,1,,True
+5,22,Gucci (Fashion accessory company),1,-20,False
+5,23,Versace (Fashion company),1,-20,False
+5,24,Coach (Fashion brand),1,130,False
+5,25,Ulta Beauty (Beauty salon company),1,8,False
+1,1,Sunscreen (Medicinal product),100,-7,False
+1,2,Face,10,2,False
+1,3,Skin,7,-10,False
+1,4,Mineral,5,50,False
+1,5,Moisturizer,4,-2,False
+1,6,EltaMD,3,8,False
+1,7,La Roche-Posay,3,70,False
+1,8,Supergoop,3,40,False
+1,9,Neutrogena,3,-20,False
+1,10,Lotion,3,-30,False
+1,11,Spray (Liquid drop),2,190,False
+1,12,Live Tinted,2,,True
+1,13,Ingredient,2,-10,False
+1,14,Sun tanning,2,-30,False
+1,15,Supergoop!,2,,True
+1,16,Zinc (Chemical element),2,-40,False
+1,17,CeraVe,2,-10,False
+1,18,Cream (Pharmacy),2,-9,False
+1,19,Acne (Condition),2,300,False
+1,20,Cosmetics (Product line),2,-10,False
+1,21,Beauty of Joseon,2,,True
+1,22,Skin care (Drug class),2,10,False
+1,23,Ultraviolet,2,20,False
+1,24,Korean (Spoken language),2,350,False
+1,25,Reef Safe,2,30,False

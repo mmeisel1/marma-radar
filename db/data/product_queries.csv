@@ -1,0 +1,401 @@
+product_id,rank,query,search_interest,increase_pct,breakout
+6,1,perfume,100,40,False
+6,2,hair and body mist,86,450,False
+6,3,bath and body,82,-30,False
+6,4,body spray,80,-20,False
+6,5,bath and body works body mist,79,-20,False
+6,6,body mist spray,79,-10,False
+6,7,bath and body works mist,79,-30,False
+6,8,bath and body works,77,-30,False
+6,9,body mist bath and body works,77,-30,False
+6,10,vanilla body mist,61,250,False
+6,11,pink,44,-2,False
+6,12,pink body mist,43,-4,False
+6,13,victoria secret,42,-60,False
+6,14,body mist victoria secret,41,-50,False
+6,15,victoria secret body mist,41,-50,False
+6,16,best body mist,39,8,False
+6,17,sol de janeiro body mist,35,900,False
+6,18,sol de janeiro,34,900,False
+6,19,eos body mist,33,,True
+6,20,eos,33,,True
+6,21,what is body mist,29,40,False
+6,22,victoria's secret,25,10,False
+6,23,victoria's secret body mist,25,5,False
+6,24,bath and body works fragrance mist,25,0,False
+6,25,body mist for women,21,60,False
+6,26,coconut body mist,19,30,False
+6,27,men body mist,17,100,False
+6,28,ariana grande body mist,17,30,False
+6,29,ariana grande,17,30,False
+6,30,ouai body mist,17,1350,False
+6,31,phlur body mist,15,,True
+6,32,mist body bar,14,250,False
+6,33,phlur,14,,True
+6,34,sol de janeiro perfume,14,3900,False
+6,35,cloud body mist,14,100,False
+6,36,bath and body works fine fragrance mist,14,60,False
+6,37,target body mist,12,110,False
+6,38,salt and stone body mist,12,,True
+6,39,salt and stone,12,,True
+6,40,body mist for men,11,90,False
+6,41,kopari body mist,11,,True
+6,42,ulta,10,50,False
+6,43,sol de janeiro hair & body perfume mist,10,,True
+6,44,vanilla perfume,10,200,False
+6,45,eos cashmere body mist,9,,True
+6,46,ouai hair and body mist,9,1050,False
+6,47,sephora,9,70,False
+6,48,vanilla cashmere body mist,9,3150,False
+6,49,victoria secret perfume,8,-40,False
+6,50,body mist vs perfume,7,30,False
+4,1,eye shadow palette,100,9,False
+4,2,loreal eye shadow,88,5,False
+4,3,smoky eye shadow,85,1,False
+4,4,mac,83,5,False
+4,5,eye shadow mac,82,-10,False
+4,6,mac eye shadow,81,4,False
+4,7,clinique,61,-1,False
+4,8,clinique eye shadow,59,-3,False
+4,9,matte eye shadow,37,-6,False
+4,10,pink eye shadow,36,1,False
+4,11,eye of shadow,33,20,False
+4,12,too faced eye shadow,31,8,False
+4,13,best eye shadow,26,40,False
+4,14,blue eye shadow,24,30,False
+4,15,clinique eye shadow duo,23,7,False
+4,16,brown eye shadow,22,10,False
+4,17,shadow eye makeup,22,-7,False
+4,18,eye shadow stick,21,70,False
+4,19,eye shadow makeup,21,-10,False
+4,20,eye shadow cream,19,20,False
+4,21,cream eye shadow,19,10,False
+4,22,black eye shadow,14,50,False
+4,23,bobbi brown eye shadow,12,8,False
+4,24,gold eye shadow,12,20,False
+4,25,shimmer eye shadow,12,-1,False
+4,26,liquid eye shadow,9,6,False
+4,27,eye shadow set,8,170,False
+4,28,green eye shadow,8,40,False
+4,29,white eye shadow,8,70,False
+4,30,eye shadow palettes,8,-4,False
+4,31,red eye shadow,7,30,False
+4,32,ulta,6,40,False
+4,33,natural eye shadow,6,10,False
+4,34,eyeshadow palette,6,-20,False
+4,35,eye shadow primer,6,5,False
+4,36,maybelline,6,170,False
+4,37,maybelline eye shadow,6,170,False
+4,38,eye shadow looks,6,-50,False
+4,39,cream eye shadow stick,5,40,False
+4,40,ulta eye shadow,5,20,False
+4,41,eye shadow brush,5,-8,False
+4,42,glitter eye shadow,4,-10,False
+4,43,blush,4,30,False
+4,44,eyeliner,4,-5,False
+4,45,bobbi brown eye shadow stick,4,5,False
+4,46,sephora,4,2,False
+4,47,sephora eye shadow,4,-4,False
+4,48,eye liner,4,7,False
+4,49,eye shadow for blue eyes,4,40,False
+4,50,neutral eye shadow,3,3,False
+2,1,best face mask,100,40,False
+2,2,full face mask,88,180,False
+2,3,led face mask,78,1350,False
+2,4,face masks,65,-50,False
+2,5,red face mask,61,500,False
+2,6,masks,59,-60,False
+2,7,black face,53,30,False
+2,8,black mask,53,30,False
+2,9,black face mask,52,20,False
+2,10,red light mask,42,,True
+2,11,red light face mask,42,,True
+2,12,white face mask,30,90,False
+2,13,cpap face mask,27,300,False
+2,14,cpap mask,27,300,False
+2,15,acne face mask,26,10,False
+2,16,eye mask,25,250,False
+2,17,amazon face mask,25,-50,False
+2,18,clay face mask,24,100,False
+2,19,clay mask,24,80,False
+2,20,red light therapy,22,,True
+2,21,red light therapy face mask,22,,True
+2,22,face mask near me,22,10,False
+2,23,red light therapy mask,22,,True
+2,24,led face mask light therapy,22,,True
+2,25,kids face mask,21,-30,False
+2,26,collagen face mask,21,850,False
+2,27,ghost face,20,1150,False
+2,28,full face cpap mask,20,350,False
+2,29,face mask skin care,20,300,False
+2,30,face mask sheet,20,180,False
+2,31,cpap full face mask,19,350,False
+2,32,ghost face mask,19,1050,False
+2,33,green face mask,18,140,False
+2,34,honey face mask,18,40,False
+2,35,no face mask,17,20,False
+2,36,diy face mask,17,-60,False
+2,37,korean face mask,17,180,False
+2,38,ski face mask,17,250,False
+2,39,face mask for acne,16,4,False
+2,40,red light mask for face,16,,True
+2,41,ski mask,15,200,False
+2,42,gold face mask,15,170,False
+2,43,hydrating face mask,14,170,False
+2,44,best led face mask,13,2600,False
+2,45,homemade face mask,13,-50,False
+2,46,disposable face mask,12,-60,False
+2,47,shark face mask,12,750,False
+2,48,clear face mask,12,8,False
+2,49,n95 mask,12,-70,False
+2,50,n95 face mask,12,-70,False
+8,1,dyson hair dryer,100,3,False
+8,2,hair dryer dyson,100,9,False
+8,3,dyson hair,100,2,False
+8,4,dyson,100,4,False
+8,5,brush hair dryer,55,20,False
+8,6,hair brush dryer,54,10,False
+8,7,hair dryer brush,52,10,False
+8,8,best hair dryer,48,-5,False
+8,9,hair blow dryer,42,4,False
+8,10,blow dryer,41,3,False
+8,11,shark,31,2600,False
+8,12,shark hair dryer,31,2400,False
+8,13,revlon,28,-40,False
+8,14,revlon hair dryer,27,-40,False
+8,15,diffuser hair dryer,21,30,False
+8,16,hair diffuser,21,30,False
+8,17,diffuser,21,30,False
+8,18,hair dryer diffuser,21,30,False
+8,19,revlon brush hair dryer,17,-20,False
+8,20,revlon hair brush dryer,17,-20,False
+8,21,revlon hair dryer brush,16,-20,False
+8,22,conair hair dryer,15,-7,False
+8,23,supersonic hair dryer,13,60,False
+8,24,ionic hair dryer,13,20,False
+8,25,dyson supersonic,13,60,False
+8,26,dyson supersonic hair dryer,13,60,False
+8,27,hair dryer ionic,13,10,False
+8,28,professional hair dryer,13,5,False
+8,29,travel hair dryer,12,70,False
+8,30,curly hair dryer,11,10,False
+8,31,blow dryer brush,11,50,False
+8,32,hair brush blow dryer,11,50,False
+8,33,dyson airwrap,10,120,False
+8,34,dyson hair dryer airwrap,9,110,False
+8,35,amazon hair dryer,9,-10,False
+8,36,best blow dryer,9,-20,False
+8,37,babyliss hair dryer,8,-20,False
+8,38,t3 hair dryer,8,-20,False
+8,39,hair straightener,8,10,False
+8,40,dog hair dryer,8,70,False
+8,41,best hair dryer brush,7,20,False
+8,42,hair dryer for curly hair,7,10,False
+8,43,hair dryer near me,7,30,False
+8,44,good hair dryer,7,80,False
+8,45,hair dryer attachments,6,100,False
+8,46,ulta hair dryer,6,-20,False
+8,47,hair dryer with diffuser,6,70,False
+8,48,revair hair dryer,6,120,False
+8,49,ulta,6,-30,False
+8,50,portable hair dryer,5,100,False
+7,1,oil for hair,100,-4,False
+7,2,hair oil growth,40,9,False
+7,3,hair growth oil,40,9,False
+7,4,hair growth,40,9,False
+7,5,best hair oil,23,20,False
+7,6,oil for hair growth,20,2,False
+7,7,hair oil for growth,20,2,False
+7,8,rosemary hair oil,20,350,False
+7,9,rosemary oil,20,350,False
+7,10,rosemary oil hair,20,350,False
+7,11,coconut hair oil,18,-60,False
+7,12,coconut oil,18,-60,False
+7,13,coconut oil hair,18,-60,False
+7,14,best oil for hair,17,10,False
+7,15,castor oil hair,16,-40,False
+7,16,castor oil,16,-40,False
+7,17,rosemary oil for hair,12,250,False
+7,18,coconut oil for hair,11,-50,False
+7,19,argan oil,10,-30,False
+7,20,olive oil,9,-30,False
+7,21,castor oil for hair,9,-30,False
+7,22,hair oil treatment,8,-20,False
+7,23,hair mask,7,-30,False
+7,24,how to use hair oil,7,1,False
+7,25,rosemary oil hair growth,7,400,False
+7,26,hair oil for dry hair,6,20,False
+7,27,best hair growth oil,6,30,False
+7,28,mielle hair oil,5,650,False
+7,29,mielle,5,650,False
+7,30,argan oil for hair,5,-8,False
+7,31,tea tree oil,5,-30,False
+7,32,rosemary oil for hair growth,5,400,False
+7,33,olive oil for hair,5,-30,False
+7,34,best hair oil for growth,5,30,False
+7,35,best oil for hair growth,5,30,False
+7,36,castor oil hair growth,5,-40,False
+7,37,batana oil,4,,True
+7,38,batana hair oil,4,,True
+7,39,jojoba oil,4,10,False
+7,40,how to oil your hair,4,-20,False
+7,41,coconut oil in hair,4,-50,False
+7,42,hair oil for curly hair,3,3,False
+7,43,tea tree oil for hair,3,-30,False
+7,44,jojoba oil for hair,3,20,False
+7,45,castor oil for hair growth,3,-40,False
+7,46,kerastase hair oil,3,1000,False
+7,47,kerastase,3,1000,False
+7,48,black castor oil,3,-40,False
+7,49,wild growth hair oil,3,-50,False
+7,50,wild hair growth oil,3,-50,False
+3,1,best mascara,100,-20,False
+3,2,mascara waterproof,71,40,False
+3,3,waterproof mascara,67,40,False
+3,4,maybelline,58,30,False
+3,5,maybelline mascara,57,20,False
+3,6,tubing mascara,44,1100,False
+3,7,telescopic,29,90,False
+3,8,telescopic mascara,29,80,False
+3,9,brown mascara,28,130,False
+3,10,la mascara,27,-2,False
+3,11,sky high mascara,25,60,False
+3,12,sky high,25,60,False
+3,13,blue mascara,24,160,False
+3,14,loreal mascara,22,-20,False
+3,15,volume mascara,22,30,False
+3,16,white mascara,21,250,False
+3,17,loreal,20,-20,False
+3,18,thrive mascara,20,-10,False
+3,19,essence,19,60,False
+3,20,essence mascara,18,60,False
+3,21,ulta mascara,18,-30,False
+3,22,ulta,17,-20,False
+3,23,lancome mascara,17,0,False
+3,24,tarte mascara,17,10,False
+3,25,clear mascara,15,30,False
+3,26,pink mascara,15,100,False
+3,27,good mascara,15,50,False
+3,28,red mascara,15,200,False
+3,29,sephora mascara,14,-10,False
+3,30,sephora,14,-10,False
+3,31,apple mascara,14,550,False
+3,32,lash sensational mascara,14,250,False
+3,33,clinique mascara,14,50,False
+3,34,mac mascara,13,40,False
+3,35,green mascara,13,130,False
+3,36,mascara primer,13,-9,False
+3,37,better than sex mascara,13,-60,False
+3,38,maybelline sky high mascara,12,30,False
+3,39,princess mascara,11,100,False
+3,40,lengthening mascara,11,40,False
+3,41,elf mascara,11,100,False
+3,42,tube mascara,11,50,False
+3,43,ilia mascara,11,400,False
+3,44,best waterproof mascara,11,-20,False
+3,45,best drugstore mascara,11,-60,False
+3,46,quien es la mascara,10,-10,False
+3,47,benefit mascara,10,-40,False
+3,48,covergirl mascara,10,-30,False
+3,49,blush,9,100,False
+3,50,lash princess mascara,9,120,False
+5,1,women perfume,100,30,False
+5,2,chanel,58,-30,False
+5,3,perfume for women,56,30,False
+5,4,chanel perfume,54,-40,False
+5,5,dior,52,50,False
+5,6,valentino perfume,51,400,False
+5,7,valentino,51,400,False
+5,8,dior perfume,51,50,False
+5,9,vanilla perfume,47,200,False
+5,10,burberry,43,50,False
+5,11,ariana grande perfume,40,40,False
+5,12,perfume oil,40,40,False
+5,13,ariana grande,40,40,False
+5,14,burberry perfume,40,40,False
+5,15,ysl,38,80,False
+5,16,ysl perfume,37,90,False
+5,17,versace perfume,36,-7,False
+5,18,perfume near me,35,30,False
+5,19,versace,34,-10,False
+5,20,perfume for men,33,10,False
+5,21,victoria secret perfume,33,-20,False
+5,22,victoria secret,33,-20,False
+5,23,sephora,32,20,False
+5,24,sephora perfume,32,30,False
+5,25,gucci perfume,32,-20,False
+5,26,ulta,29,30,False
+5,27,ulta perfume,29,30,False
+5,28,hair perfume,29,90,False
+5,29,coach perfume,27,40,False
+5,30,eilish perfume,25,1200,False
+5,31,prada perfume,24,70,False
+5,32,prada,24,70,False
+5,33,marc jacobs,23,-7,False
+5,34,billie eilish perfume,23,1200,False
+5,35,marc jacobs perfume,23,-2,False
+5,36,good girl perfume,23,70,False
+5,37,billie eilish,23,1300,False
+5,38,sol de janeiro perfume,22,3550,False
+5,39,sol de janeiro,22,3550,False
+5,40,tom ford perfume,21,20,False
+5,41,carolina herrera,20,60,False
+5,42,carolina herrera perfume,20,60,False
+5,43,cloud perfume,19,100,False
+5,44,jimmy choo perfume,18,20,False
+5,45,kayali perfume,18,2700,False
+5,46,dolce gabbana perfume,18,-5,False
+5,47,macys perfume,18,-60,False
+5,48,bath and body works,18,20,False
+5,49,macys,18,-50,False
+5,50,burberry her perfume,17,250,False
+1,1,best sunscreen,100,-8,False
+1,2,face sunscreen,78,-8,False
+1,3,mineral sunscreen,67,70,False
+1,4,tinted sunscreen,49,90,False
+1,5,sunscreen for face,42,10,False
+1,6,spray sunscreen,38,7,False
+1,7,sunscreen spray,38,7,False
+1,8,best face sunscreen,26,-9,False
+1,9,kids sunscreen,22,20,False
+1,10,neutrogena sunscreen,22,-40,False
+1,11,neutrogena,22,-40,False
+1,12,baby sunscreen,21,-30,False
+1,13,supergoop sunscreen,21,10,False
+1,14,supergoop,21,10,False
+1,15,best sunscreen for face,19,2,False
+1,16,sunscreen stick,18,100,False
+1,17,zinc sunscreen,18,-30,False
+1,18,la roche posay,18,40,False
+1,19,la roche posay sunscreen,18,40,False
+1,20,cerave,16,3,False
+1,21,cerave sunscreen,16,3,False
+1,22,elta md sunscreen,15,-20,False
+1,23,elta md,15,-20,False
+1,24,joseon sunscreen,15,,True
+1,25,beauty of joseon sunscreen,14,,True
+1,26,beauty of joseon,14,,True
+1,27,korean sunscreen,13,190,False
+1,28,facial sunscreen,12,-3,False
+1,29,sun bum sunscreen,12,-3,False
+1,30,sun bum,12,-3,False
+1,31,reef safe sunscreen,12,4,False
+1,32,natural sunscreen,12,-30,False
+1,33,black girl sunscreen,11,70,False
+1,34,blue lizard sunscreen,11,10,False
+1,35,powder sunscreen,10,10,False
+1,36,chemical sunscreen,10,-3,False
+1,37,best mineral sunscreen,10,50,False
+1,38,tinted mineral sunscreen,9,180,False
+1,39,zinc oxide sunscreen,9,-30,False
+1,40,zinc oxide,9,-30,False
+1,41,eltamd sunscreen,8,100,False
+1,42,ulta,8,20,False
+1,43,banana boat sunscreen,8,-10,False
+1,44,sunscreen for sensitive skin,8,-20,False
+1,45,dog sunscreen,8,50,False
+1,46,la roche-posay sunscreen,7,140,False
+1,47,eucerin sunscreen,6,250,False
+1,48,coppertone sunscreen,6,-30,False
+1,49,best sunscreen for kids,6,30,False
+1,50,sephora,6,-6,False

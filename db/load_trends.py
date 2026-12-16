@@ -7,12 +7,14 @@ Sources:
     (data from Circana, Q1 2026 against Q1 2025), downloaded on 2026-12-08.
     Pinterest Trends, https://trends.pinterest.com, United States, Beauty, top yearly
     trends for each category keyword, 365 days ending 2026-12-05.
+    Google Trends for 8 products, United States, past 5 years, downloaded on 2026-12-16.
 
 Reads:
     db/data/trends/interest_monthly_us.csv          one column per category, one row per month
     db/data/trends/related_<category>.csv           the top 50 related searches for one category
     db/data/sales/prestige_sales_growth_2026.csv    one row per segment
     db/data/pinterest/*.csv                         one Pinterest export per category
+    db/data/products/*.csv                          three Google Trends files per product
 
 Writes:
     db/data/categories.csv         one row per category
@@ -21,6 +23,10 @@ Writes:
     db/data/sales_growth.csv       one row per category
     db/data/pinterest_trends.csv   one row per Pinterest trend
     db/data/pinterest_weekly.csv   one row per Pinterest trend per week
+    db/data/products.csv           one row per product (8 products, 2 per category)
+    db/data/product_interest.csv   one row per product per month
+    db/data/product_queries.csv    one row per top search for a product
+    db/data/product_topics.csv     one row per top topic for a product
 
 Run it from the root folder of the repository:
     uv run python db/load_trends.py
@@ -146,6 +152,80 @@ def read_pinterest(path, categories):
     return trends, weekly
 
 
+# Which category each product belongs to: my own choice of 8 products, 2 per category.
+PRODUCT_CATEGORIES = {
+    "sunscreen": "skin care",
+    "face mask": "skin care",
+    "mascara": "makeup",
+    "eye shadow": "makeup",
+    "perfume": "fragrance",
+    "body mist": "fragrance",
+    "hair oil": "hair care",
+    "hair dryer": "hair care",
+}
+
+
+def growth_or_breakout(text):
+    """Google writes "Breakout" for growth above 5,000%: keep no number, and flag it."""
+    if text == "Breakout":
+        return None, True
+    return percent_to_number(text), False
+
+
+def product_from_file_name(file_name):
+    """ "face - mask searched_with..." -> "face mask", "sunscreen -time_series..." -> "sunscreen". """
+    prefix = file_name.split("searched_with")[0].split("time_series")[0]
+    return " ".join(prefix.replace("-", " ").split())
+
+
+def read_products(folder, categories):
+    """Read the three Google Trends files for each product: interest over time, top queries, top topics."""
+    ids_by_name = {}
+    for category in categories:
+        ids_by_name[category["name"]] = category["category_id"]
+
+    products = []
+    product_ids = {}
+    for number, name in enumerate(PRODUCT_CATEGORIES, start=1):
+        products.append({"product_id": number, "name": name, "category_id": ids_by_name[PRODUCT_CATEGORIES[name]]})
+        product_ids[name] = number
+
+    interest = []
+    queries = []
+    topics = []
+    breakouts = 0
+    for path in sorted(folder.glob("*.csv")):
+        product = product_from_file_name(path.name)
+        product_id = product_ids[product]
+        with open(path, newline="", encoding="utf-8-sig") as file:
+            lines = list(csv.reader(file))
+        if "time_series" in path.name:
+            # The header names the product: ["Time", "sunscreen"]
+            if lines[0][1] != product:
+                raise ValueError(f"{path.name} holds {lines[0][1]}, not {product}")
+            for line in lines[1:]:
+                interest.append({"product_id": product_id, "month": line[0], "interest": int(line[1])})
+        else:
+            rows = queries
+            column = "query"
+            if "topics" in path.name:
+                rows = topics
+                column = "topic"
+            for rank, line in enumerate(lines[1:], start=1):
+                growth, breakout = growth_or_breakout(line[2])
+                breakouts += breakout
+                rows.append({
+                    "product_id": product_id,
+                    "rank": rank,
+                    column: line[0],
+                    "search_interest": int(line[1]),
+                    "increase_pct": growth,
+                    "breakout": breakout,
+                })
+    print(f"products: {len(products)} products, {breakouts} Breakout values stored as a flag")
+    return products, interest, queries, topics
+
+
 def write_csv(path, rows):
     """Write a list of dicts to a CSV file, with the dict keys as the header."""
     with open(path, "w", newline="") as file:
@@ -179,6 +259,12 @@ def main():
     write_csv(DATA / "sales_growth.csv", sales)
     write_csv(DATA / "pinterest_trends.csv", pinterest_trends)
     write_csv(DATA / "pinterest_weekly.csv", pinterest_weekly)
+
+    products, product_interest, product_queries, product_topics = read_products(DATA / "products", categories)
+    write_csv(DATA / "products.csv", products)
+    write_csv(DATA / "product_interest.csv", product_interest)
+    write_csv(DATA / "product_queries.csv", product_queries)
+    write_csv(DATA / "product_topics.csv", product_topics)
 
 
 if __name__ == "__main__":

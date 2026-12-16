@@ -244,9 +244,61 @@ def _(ask):
             ORDER BY w.week
         """, params=[category_name])
 
+    def product_seasonality(product_name):
+        # Average interest for each calendar month, as an index (1.0 = an average month) and as a
+        # share of the year. It stops before April 2026, when every search jumped at once.
+        return ask("""
+            WITH by_month AS (
+                SELECT month(i.month) AS month_number, AVG(i.interest) AS avg_interest
+                FROM product_interest AS i
+                JOIN products AS p ON p.product_id = i.product_id
+                WHERE p.name = ?
+                  AND i.month < DATE '2026-04-01'
+                GROUP BY month(i.month)
+            )
+            SELECT month_number,
+                   strftime(make_date(2000, month_number, 1), '%b') AS month_name,
+                   ROUND(avg_interest, 1) AS avg_interest,
+                   ROUND(avg_interest / AVG(avg_interest) OVER (), 2) AS seasonality_index,
+                   ROUND(100 * avg_interest / SUM(avg_interest) OVER (), 1) AS budget_share_pct
+            FROM by_month
+            ORDER BY month_number
+        """, params=[product_name])
+
+    def product_drivers(product_name):
+        # What people search for around the product, weighted by volume like the other tables.
+        # A Breakout grew more than 5,000%, so almost all of its interest is new.
+        return ask("""
+            SELECT q.query,
+                   q.search_interest,
+                   CASE WHEN q.breakout THEN 'Breakout' ELSE q.increase_pct || '%' END AS increase,
+                   ROUND(CASE WHEN q.breakout THEN q.search_interest
+                              ELSE q.search_interest * q.increase_pct / NULLIF(100.0 + q.increase_pct, 0)
+                         END, 1) AS interest_gained
+            FROM product_queries AS q
+            JOIN products AS p ON p.product_id = q.product_id
+            WHERE p.name = ?
+            ORDER BY interest_gained DESC NULLS LAST
+            LIMIT 10
+        """, params=[product_name])
+
+    def product_topics_for(product_name):
+        return ask("""
+            SELECT t.topic, t.search_interest,
+                   CASE WHEN t.breakout THEN 'Breakout' ELSE t.increase_pct || '%' END AS increase
+            FROM product_topics AS t
+            JOIN products AS p ON p.product_id = t.product_id
+            WHERE p.name = ?
+            ORDER BY t.rank
+            LIMIT 8
+        """, params=[product_name])
+
     return (
         holiday_lift,
         interest_over_time,
+        product_drivers,
+        product_seasonality,
+        product_topics_for,
         pinterest_rising,
         pinterest_weekly_for,
         rising_searches,
@@ -438,7 +490,16 @@ def _(
             height=300,
         )
     )
-    return chart, facts, pinterest, pinterest_chart, result, sales, sales_chart
+    return (
+        CATEGORY_COLORS,
+        chart,
+        facts,
+        pinterest,
+        pinterest_chart,
+        result,
+        sales,
+        sales_chart,
+    )
 
 
 @app.cell
@@ -601,6 +662,155 @@ def _(
     mo.vstack([
         mo.md("**Built from these searches:** " + ", ".join(copy_keywords)),
         mo.ui.text_area(value=social_copy, full_width=True, rows=16),
+    ])
+    return
+
+
+@app.cell
+def _(ask, chosen, mo):
+    # My classmate's feedback: see how demand for one product changes through the year.
+    _products = ask("""
+        SELECT p.name, c.name AS category
+        FROM products AS p
+        JOIN categories AS c ON c.category_id = p.category_id
+        ORDER BY c.category_id, p.product_id
+    """)
+    _default = _products.filter(_products["category"] == chosen)["name"][0]
+    product = mo.ui.dropdown(_products["name"].to_list(), value=_default, label="Product")
+    product_go = mo.ui.run_button(label="Show product timing")
+    mo.vstack([
+        mo.md("## Product Seasonality"),
+        mo.md(
+            "When does demand for one product peak, how should a yearly marketing budget be "
+            "spread across the months, and what are people searching for around it?"
+        ),
+        mo.hstack([product, product_go], justify="start"),
+    ])
+    return product, product_go
+
+
+@app.cell
+def _(
+    CATEGORY_COLORS,
+    alt,
+    ask,
+    mo,
+    product,
+    product_drivers,
+    product_go,
+    product_seasonality,
+    product_topics_for,
+    re,
+    write_takeaways,
+):
+    mo.stop(not product_go.value, mo.md("*Pick a product, then click **Show product timing**.*"))
+
+    _name = product.value
+    _category = ask("""
+        SELECT c.name FROM products AS p JOIN categories AS c ON c.category_id = p.category_id
+        WHERE p.name = ?
+    """, params=[_name])["name"][0]
+    seasons = product_seasonality(_name)
+    drivers = product_drivers(_name)
+    topics = product_topics_for(_name)
+
+    _product_facts = (
+        f"Product: {_name}. US Google search interest by calendar month, December 2021 to "
+        "March 2026 (index 1.0 = an average month; budget share = the month's share of the year's searches):\n"
+    )
+    for _row in seasons.iter_rows(named=True):
+        _product_facts += (
+            f"- {_row['month_name']}: index {_row['seasonality_index']}, budget share {_row['budget_share_pct']}%\n"
+        )
+    _product_facts += "Top searches around it, weighted by volume:\n"
+    for _row in drivers.iter_rows(named=True):
+        _product_facts += (
+            f"- {_row['query']}: search interest {_row['search_interest']}, increase {_row['increase']}, "
+            f"interest gained {_row['interest_gained']}\n"
+        )
+    _product_facts += "Top topics: " + ", ".join(topics["topic"].to_list())
+
+    product_takeaways = write_takeaways(
+        f"When should we spend on {_name} marketing, how much each month, and what is driving people to buy it?",
+        _product_facts,
+    )
+    _given = set()
+    for _number in re.findall(r"\d+(?:\.\d+)?", _product_facts.replace(",", "")):
+        _given.add(float(_number))
+    _not_given = []
+    for _number in re.findall(r"\d+(?:\.\d+)?", product_takeaways.replace(",", "")):
+        if float(_number) not in _given:
+            _not_given.append(_number)
+    _note = mo.md("")
+    if _not_given:
+        _note = mo.callout(
+            mo.md("These numbers in the takeaways are not in the data, so check them: " + ", ".join(_not_given)),
+            kind="warn",
+        )
+
+    _season_chart = (
+        alt.Chart(seasons)
+        .mark_bar(color=CATEGORY_COLORS[_category])
+        .encode(
+            x=alt.X("month_name:N", sort=None, title=None, axis=alt.Axis(labelAngle=0)),
+            y=alt.Y(
+                "budget_share_pct:Q",
+                title="Share of the year's searches",
+                axis=alt.Axis(labelExpr="format(datum.value, ',') + '%'"),
+            ),
+            tooltip=[
+                alt.Tooltip("month_name:N", title="Month"),
+                alt.Tooltip("seasonality_index:Q", title="Seasonality index", format=",.2f"),
+                alt.Tooltip("budget_share_pct:Q", title="Budget share (%)", format=",.1f"),
+            ],
+        )
+        .properties(title=f"When people search for {_name}: suggested budget share by month", height=300)
+    )
+    _season_table = mo.ui.table(
+        seasons.select(["month_name", "seasonality_index", "budget_share_pct"]).rename({
+            "month_name": "Month",
+            "seasonality_index": "Seasonality index",
+            "budget_share_pct": "Budget share",
+        }),
+        format_mapping={"Seasonality index": "{:,.2f}x", "Budget share": "{:,.1f}%"},
+        selection=None,
+        show_download=False,
+        page_size=12,
+    )
+    _drivers_table = mo.ui.table(
+        drivers.rename({
+            "query": "Search",
+            "search_interest": "Search interest",
+            "increase": "Increase",
+            "interest_gained": "Interest gained",
+        }),
+        format_mapping={"Search interest": "{:,.0f}", "Interest gained": "{:,.1f}"},
+        selection=None,
+        show_download=False,
+    )
+    _topics_table = mo.ui.table(
+        topics.rename({"topic": "Topic", "search_interest": "Search interest", "increase": "Increase"}),
+        format_mapping={"Search interest": "{:,.0f}"},
+        selection=None,
+        show_download=False,
+    )
+    mo.vstack([
+        mo.md(f"### {_name.capitalize()}: Timing and Drivers"),
+        mo.md(product_takeaways),
+        _note,
+        mo.hstack([_season_chart, _season_table], widths=[3, 2]),
+        mo.md(
+            "**What's driving it:** the searches people make around the product, ranked by "
+            "interest gained, and the topics Google groups them into. *Breakout* means growth "
+            "above 5,000%."
+        ),
+        mo.hstack([_drivers_table, _topics_table], widths=[3, 2]),
+        mo.md(
+            "*Source: Google Trends, https://trends.google.com, United States, downloaded 2026-12-16. "
+            "Seasonality uses December 2021 to March 2026, leaving out April 2026 onward, when every "
+            "search jumped at once. The budget share follows search demand; it is a starting point, "
+            "not a media plan.*"
+        ),
     ])
     return
 

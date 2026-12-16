@@ -21,6 +21,7 @@ The AI step reads the question the user picked or typed, decides which data answ
 - **The AI step has two jobs:** it labels the question as `invest` or `timing`, which picks the query, and it writes three takeaways from the query's numbers. The app lists any number in the takeaways that is not in the data.
 - **The user picks a category and types a question,** then clicks Show me.
 - **The person who tried it:** I first planned to ask a brand marketing manager at Sephora but Diana Reyes at SharkNinja tried it instead
+- **Product Seasonality, from a classmate's feedback.** A classmate suggested looking at specific products and seasonal trends, so brands can plan budget and strategy by product and time of year. I downloaded Google Trends for 8 products (sunscreen, face mask, mascara, eye shadow, perfume, body mist, hair oil, hair dryer) into four new tables (`products`, `product_interest`, `product_queries`, `product_topics`). The app shows each product's peak months, a suggested budget share for each month, and the searches driving demand.
 
 ## How to use it
 
@@ -68,7 +69,7 @@ The AI step has two jobs. First, [`choose_question_type`](https://github.com/mme
 - **Google Trends**, https://trends.google.com, United States, past 5 years (December 2021 to November 2026), downloaded on 2026-11-29. The five files Google exported are in `db/data/trends/`.
 - **Prestige beauty sales growth by segment, Q1 2026 against Q1 2025**: data from Circana, downloaded from Statista ("Prestige beauty sales growth in the United States in 2026, by segment") on 2026-12-08. The file is in `db/data/sales/`.
 - **Pinterest Trends**, https://trends.pinterest.com, United States, interest Beauty, top yearly trends for each category keyword, 365 days ending 2026-12-05. The four exports are in `db/data/pinterest/`.
-
+- **Google Trends for 8 products**, https://trends.google.com, United States, past 5 years, downloaded on 2026-12-16: interest over time, top queries and top topics for each product. The files are in `db/data/products/`.
 To rebuild the database: `uv run python db/load_trends.py` turns the downloaded files into the CSV files in `db/data/`, and `uv run python db/build.py` builds `db/database.duckdb` from them.
 
 ### Limitations
@@ -79,3 +80,4 @@ To rebuild the database: `uv run python db/load_trends.py` turns the downloaded 
 - **The sales data is prestige only.** It covers department store and specialty beauty, not drugstore or mass brands.
 - **Small numbers swing a lot.** Hair care's Google interest is only 3 to 8, so its growth percentages are large but rest on very few points.
 - **One unexplained jump.** In April to June 2026, all four categories rise together in Google Trends, which may be a change in how Google measures rather than a real trend.
+- **Product seasonality leaves out April 2026 onward**, when every product's searches jumped at once, so it uses December 2021 to March 2026. "Face mask" also includes medical masks, which may raise its early months.

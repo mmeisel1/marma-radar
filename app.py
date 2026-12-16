@@ -60,20 +60,6 @@ def _(ask, mo):
     return category, go, question
 
 
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    ---
-    ## The AI Step
-
-    The model has two jobs. First it reads the question and picks one of two labels:
-    `invest` (which searches are rising) or `timing` (when in the year a category
-    peaks). The label picks which query runs, so the user's words never reach the SQL.
-    Then it turns the numbers the query returned into takeaways.
-    """)
-    return
-
-
 @app.cell
 def _(mo, os):
     from dotenv import load_dotenv
@@ -163,17 +149,6 @@ def _(MODEL, client, text_of):
         return text_of(model_reply)
 
     return choose_question_type, write_social_copy, write_takeaways
-
-
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    ## The Queries
-
-    Both join a data table to `categories` on `category_id`, and take the category
-    the user picked as a parameter with `?`.
-    """)
-    return
 
 
 @app.cell
@@ -630,18 +605,6 @@ def _(
     return
 
 
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    ---
-    ## How I Know These Numbers Are Right
-
-    The holiday lift for each category, computed again with a plain loop over
-    `db/data/monthly_interest.csv`, and compared with what the SQL query returns.
-    """)
-    return
-
-
 @app.cell
 def _(holiday_lift, mo):
     import csv
@@ -680,7 +643,38 @@ def _(holiday_lift, mo):
             "sql": from_sql[_name],
             "agree": _loop_lift == from_sql[_name],
         })
-    check_rows
+    return (check_rows,)
+
+
+@app.cell(hide_code=True)
+def _(check_rows, mo):
+    # How the tool works, folded away at the bottom so the page stays clean for marketers.
+    _how_it_works = mo.md(r"""
+    **The AI step.** The model has two jobs. First it reads the question and picks one
+    of two labels: `invest` (which searches are rising) or `timing` (when in the year a
+    category peaks). The label picks which query runs, so the user's words never reach
+    the SQL. Then it turns the numbers the query returned into takeaways, and the page
+    lists any number in them that is not in the data. It also writes the social copy.
+
+    **The queries.** Each one joins a data table to `categories` on `category_id`, and
+    takes the category the user picked as a parameter with `?`.
+    """)
+    _all_agree = all(_row["agree"] for _row in check_rows)
+    _check = mo.vstack([
+        mo.md(
+            "The holiday lift for each category, computed again with a plain loop over "
+            "`db/data/monthly_interest.csv`, and compared with what the SQL query returns. "
+            + ("**All four agree.**" if _all_agree else "**Some do not agree: check the data.**")
+        ),
+        mo.ui.table(check_rows, selection=None, show_download=False),
+    ])
+    mo.vstack([
+        mo.md("---"),
+        mo.accordion({
+            "How Marma Radar works": _how_it_works,
+            "How I know these numbers are right": _check,
+        }),
+    ])
     return
 
 

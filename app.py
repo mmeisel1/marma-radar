@@ -1,7 +1,7 @@
 import marimo
 
 __generated_with = "0.25.1"
-app = marimo.App(width="medium")
+app = marimo.App(width="medium", app_title="Marma Radar", css_file="marma.css")
 
 
 @app.cell
@@ -12,6 +12,20 @@ def _():
     import altair as alt
     import duckdb
     import marimo as mo
+
+    # Chart fonts and colors to match the MARMA EDIT Substack.
+    @alt.theme.register("marma", enable=True)
+    def _marma_theme():
+        return alt.theme.ThemeConfig({
+            "config": {
+                "font": "Inter, Helvetica Neue, Arial, sans-serif",
+                "background": "#ffffff",
+                "view": {"stroke": None},
+                "title": {"color": "#15394b", "fontSize": 15, "fontWeight": 700, "anchor": "start"},
+                "axis": {"labelColor": "#5b6770", "titleColor": "#5b6770", "gridColor": "#efe9de", "domainColor": "#cfc6b6"},
+                "legend": {"labelColor": "#5b6770", "titleColor": "#5b6770"},
+            }
+        })
 
     database = mo.notebook_dir() / "db" / "database.duckdb"
 
@@ -24,14 +38,28 @@ def _():
 
 @app.cell(hide_code=True)
 def _(mo):
-    mo.md(r"""
-    # Marma Radar
-
-    **Where should a beauty brand put its effort and budget next?** Pick a category,
-    ask a question, and Marma Radar reads three signals for you: five years of US
-    Google searches, the trends breaking on Pinterest (where shoppers go for
-    inspiration before they buy), and prestige sales growth from Circana, via
-    Statista, to show whether the demand is real.
+    # The banner at the top, in the colors and fonts of the MARMA EDIT Substack.
+    mo.Html("""
+    <div style="background:#15394b; color:#f3ead8; border-radius:18px; padding:44px 44px 36px;
+                font-family:'Spectral', Georgia, serif;">
+      <div style="font-family:'Inter', Arial, sans-serif; font-size:0.78rem; letter-spacing:0.22em;
+                  text-transform:uppercase; opacity:0.85;">Marma Radar · from @MarmaProject</div>
+      <div style="font-family:'Inter', Arial, sans-serif; font-weight:800; font-size:2.6rem;
+                  line-height:1.1; margin:14px 0 16px; color:#f3ead8;">
+        What's rising in beauty,<br>and is the demand real?</div>
+      <div style="font-size:1.12rem; line-height:1.6; max-width:640px; opacity:0.95;">
+        Where should a beauty brand put its effort and budget next? Pick a category, ask a
+        question, and Marma Radar reads three signals for you: five years of US Google
+        searches, the trends breaking on Pinterest, and prestige sales growth from Circana.
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:24px;
+                  font-family:'Inter', Arial, sans-serif; font-size:0.8rem; font-weight:600;">
+        <span style="border:1px solid rgba(243,234,216,0.5); border-radius:999px; padding:6px 14px;">5 years of Google searches</span>
+        <span style="border:1px solid rgba(243,234,216,0.5); border-radius:999px; padding:6px 14px;">111 Pinterest trends</span>
+        <span style="border:1px solid rgba(243,234,216,0.5); border-radius:999px; padding:6px 14px;">Prestige sales by category</span>
+        <span style="border:1px solid rgba(243,234,216,0.5); border-radius:999px; padding:6px 14px;">8 product deep-dives</span>
+      </div>
+    </div>
     """)
     return
 
@@ -46,7 +74,7 @@ def _(ask, mo):
         label="Your question",
         full_width=True,
     )
-    go = mo.ui.run_button(label="Show me")
+    go = mo.ui.run_button(label="Show me", kind="danger")
 
     mo.vstack([
         category,
@@ -56,7 +84,14 @@ def _(ask, mo):
             "\"Which category should we focus on during the holiday season?\"*"
         ),
         go,
-    ])
+    ]).style({
+        "background": "#ffffff",
+        "border": "1px solid #e3dccf",
+        "border-radius": "18px",
+        "padding": "26px 28px",
+        "margin-top": "18px",
+        "box-shadow": "0 6px 24px rgba(21, 57, 75, 0.08)",
+    })
     return category, go, question
 
 
@@ -582,7 +617,7 @@ def _(
         for _column in _renamed.columns:
             if _column in _formats:
                 _mapping[_column] = _formats[_column]
-        return mo.ui.table(_renamed, format_mapping=_mapping, selection=None, show_download=False)
+        return mo.ui.table(_renamed, format_mapping=_mapping, selection=None, show_download=False, show_column_summaries=False)
 
     mo.vstack([
         mo.md("## Takeaways"),
@@ -622,7 +657,7 @@ def _(
 def _(chosen, mo):
     platform = mo.ui.dropdown(["Instagram", "TikTok", "Pinterest"], value="Instagram", label="Platform")
     tone = mo.ui.dropdown(["expert", "playful", "luxury", "community"], value="expert", label="Tone")
-    copy_go = mo.ui.run_button(label="Suggest social copy")
+    copy_go = mo.ui.run_button(label="Suggest social copy", kind="danger")
     mo.vstack([
         mo.md(f"## Social Copy Ideas for {chosen}"),
         mo.md(
@@ -677,7 +712,7 @@ def _(ask, chosen, mo):
     """)
     _default = _products.filter(_products["category"] == chosen)["name"][0]
     product = mo.ui.dropdown(_products["name"].to_list(), value=_default, label="Product")
-    product_go = mo.ui.run_button(label="Show product timing")
+    product_go = mo.ui.run_button(label="Show product timing", kind="danger")
     mo.vstack([
         mo.md("## Product Seasonality"),
         mo.md(
@@ -764,7 +799,7 @@ def _(
                 alt.Tooltip("budget_share_pct:Q", title="Budget share (%)", format=",.1f"),
             ],
         )
-        .properties(title=f"When people search for {_name}: suggested budget share by month", height=300)
+        .properties(title=f"When people search for {_name}: suggested budget share by month", height=300, width=460)
     )
     _season_table = mo.ui.table(
         seasons.select(["month_name", "seasonality_index", "budget_share_pct"]).rename({
@@ -775,6 +810,7 @@ def _(
         format_mapping={"Seasonality index": "{:,.2f}x", "Budget share": "{:,.1f}%"},
         selection=None,
         show_download=False,
+        show_column_summaries=False,
         page_size=12,
     )
     _drivers_table = mo.ui.table(
@@ -787,12 +823,14 @@ def _(
         format_mapping={"Search interest": "{:,.0f}", "Interest gained": "{:,.1f}"},
         selection=None,
         show_download=False,
+        show_column_summaries=False,
     )
     _topics_table = mo.ui.table(
         topics.rename({"topic": "Topic", "search_interest": "Search interest", "increase": "Increase"}),
         format_mapping={"Search interest": "{:,.0f}"},
         selection=None,
         show_download=False,
+        show_column_summaries=False,
     )
     mo.vstack([
         mo.md(f"### {_name.capitalize()}: Timing and Drivers"),
@@ -876,7 +914,7 @@ def _(check_rows, mo):
             "`db/data/monthly_interest.csv`, and compared with what the SQL query returns. "
             + ("**All four agree.**" if _all_agree else "**Some do not agree: check the data.**")
         ),
-        mo.ui.table(check_rows, selection=None, show_download=False),
+        mo.ui.table(check_rows, selection=None, show_download=False, show_column_summaries=False),
     ])
     mo.vstack([
         mo.md("---"),

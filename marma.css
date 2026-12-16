@@ -1,0 +1,68 @@
+/* Marma Radar: the look of the MARMA EDIT Substack. */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap");
+
+:root {
+  --marma-navy: #15394b;
+  --marma-cream: #f3ead8;
+  --marma-red: #d0394b;
+  --marma-ink: #1f2a33;
+  --marma-muted: #5b6770;
+}
+
+body,
+#App {
+  background: #fbf8f3;
+}
+
+/* Serif body text, like the Substack posts. */
+.markdown,
+.markdown p,
+.markdown li {
+  font-family: "Spectral", Georgia, serif;
+  color: var(--marma-ink);
+  font-size: 1.05rem;
+  line-height: 1.65;
+}
+
+/* Bold sans-serif headings in navy, like the Substack titles. */
+.markdown h1,
+.markdown h2,
+.markdown h3 {
+  font-family: "Inter", "Helvetica Neue", Arial, sans-serif;
+  color: var(--marma-navy);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.markdown h2 {
+  font-size: 1.7rem;
+  margin-top: 2.2rem;
+  padding-top: 1.2rem;
+  border-top: 2px solid var(--marma-navy);
+}
+
+.markdown h3 {
+  font-size: 1.3rem;
+}
+
+.markdown em {
+  color: var(--marma-muted);
+}
+
+.markdown strong {
+  color: var(--marma-navy);
+}
+
+.markdown hr {
+  border-color: #e3dccf;
+}
+
+/* Let the cream page show through behind every section. */
+.marimo-cell,
+.marimo-cell .output-area,
+.output-area,
+.output {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}

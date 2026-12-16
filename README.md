@@ -41,7 +41,7 @@ Diana Reyes, Geo Expansion Program Manager at SharkNinja and a 2025 graduate of 
 
 ## How I Know These Numbers Are Right
 
-The last cell of [app.py](https://github.com/mmeisel1/marma-radar/blob/main/app.py#L857) computes the holiday lift for each category again, with a plain Python loop over `db/data/monthly_interest.csv`, and compares it with the SQL query the product uses. All four categories agree: fragrance 13.4%, makeup 8.9%, skin care 2.6% and hair care −11.0%.
+A cell near the end of app.py [app.py](https://github.com/mmeisel1/marma-radar/blob/main/app.py#L857) computes the holiday lift for each category again, with a plain Python loop over `db/data/monthly_interest.csv`, and compares it with the SQL query the product uses. All four categories agree: fragrance 13.4%, makeup 8.9%, skin care 2.6% and hair care −11.0%.
 
 
 ## My SQL Join and AI Step
